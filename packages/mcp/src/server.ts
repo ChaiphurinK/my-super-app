@@ -110,7 +110,7 @@ export async function executeRegisteredTool(
 export function createSuperAppMcpServer(ctx: McpExecutionContext): McpServer {
   const server = new McpServer(
     {
-      name: 'my-super-app',
+      name: 'owens-hq',
       version: '0.1.0',
     },
     {

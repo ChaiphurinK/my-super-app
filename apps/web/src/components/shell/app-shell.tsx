@@ -71,13 +71,13 @@ export function AppShell({ children, userEmail, mcpConnectedCount }: AppShellPro
           {/* Brand Header */}
           <Link href="/" className="flex items-center gap-2.5 px-2.5 mb-7">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--accent)] text-[var(--accent-fg)] font-heading font-bold text-sm">
-              B
+              O
             </div>
             <div className="leading-tight">
               <div className="font-heading text-[15px] font-bold tracking-tight text-[var(--text-primary)]">
-                BaanFlow
+                Owen&apos;s HQ
               </div>
-              <div className="text-[11px] text-[var(--text-muted)]">Personal OS</div>
+              <div className="text-[11px] text-[var(--text-muted)]">One-stop Super App</div>
             </div>
           </Link>
 
@@ -192,10 +192,10 @@ export function AppShell({ children, userEmail, mcpConnectedCount }: AppShellPro
       <header className="md:hidden sticky top-0 z-30 flex items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3">
         <Link href="/" className="flex items-center gap-2">
           <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--accent)] text-[var(--accent-fg)] font-heading font-bold text-xs">
-            B
+            O
           </div>
           <span className="font-heading text-sm font-bold text-[var(--text-primary)]">
-            BaanFlow
+            Owen&apos;s HQ
           </span>
         </Link>
 

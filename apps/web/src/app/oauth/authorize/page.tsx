@@ -60,7 +60,7 @@ function AuthorizeContent() {
               Connect External MCP App
             </h1>
             <p className="text-xs text-[var(--text-muted)]">
-              Authorize Gemini or an MCP client to access BaanFlow
+              Authorize Gemini or an MCP client to access Owen&apos;s HQ
             </p>
           </div>
         </div>

@@ -1,4 +1,4 @@
-# BaanFlow — Personal Super App (Phase 1: Debt Tracker + Gemini MCP)
+# Owen's HQ — One-stop Super App (Phase 1: Debt Tracker + Gemini MCP)
 
 A modular, personal everyday Super App built as a TypeScript monorepo (`Next.js` + `Supabase Postgres` + `Remote Streamable HTTP MCP`), ready for Vercel deployment and future Expo mobile expansion.
 
@@ -37,5 +37,5 @@ A modular, personal everyday Super App built as a TypeScript monorepo (`Next.js`
 
 1. Deploy `apps/web` to Vercel (set Root Directory to repo root or `apps/web`, with the same environment variables and `NEXT_PUBLIC_APP_URL=https://<your-domain>`).
 2. In **gemini.google.com** → **Settings** → **Connected Apps** → **Add Custom MCP Server**, enter `https://<your-domain>/api/mcp`.
-3. Sign in on the BaanFlow OAuth consent screen to connect.
+3. Sign in on the Owen's HQ OAuth consent screen to connect.
 4. For **Gemini CLI** or **Antigravity**, generate a Personal Access Token (PAT) in **Settings → Personal Access Tokens** and copy the ready-made JSON config snippet.

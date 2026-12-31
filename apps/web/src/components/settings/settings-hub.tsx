@@ -100,7 +100,7 @@ export function SettingsHub({
   const cliConfigSnippet = JSON.stringify(
     {
       mcpServers: {
-        baanflow: {
+        'owens-hq': {
           httpUrl: mcpEndpointUrl,
           headers: {
             Authorization: 'Bearer <YOUR_PERSONAL_ACCESS_TOKEN>',
@@ -163,7 +163,7 @@ export function SettingsHub({
           </li>
           <li>
             Paste the MCP URL above and click <strong>Connect</strong> — Gemini will automatically
-            discover OAuth 2.1 metadata and open your BaanFlow sign-in &amp; consent screen.
+            discover OAuth 2.1 metadata and open your Owen&apos;s HQ sign-in &amp; consent screen.
           </li>
         </ol>
       </section>
@@ -394,7 +394,7 @@ export function SettingsHub({
         description={
           pendingRevoke?.kind === 'pat'
             ? 'Any MCP client or script authenticating with this Personal Access Token will immediately lose access.'
-            : 'This OAuth MCP app session will be disconnected immediately and will need to re-authorize to access BaanFlow again.'
+            : "This OAuth MCP app session will be disconnected immediately and will need to re-authorize to access Owen's HQ again."
         }
         confirmLabel={pendingRevoke?.kind === 'pat' ? 'Revoke Token' : 'Disconnect App'}
         tone="danger"

@@ -25,13 +25,13 @@ const splineMono = Spline_Sans_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'BaanFlow — Personal Super App',
+  title: "Owen's HQ — One-stop Super App",
   description:
-    'Modular everyday personal Super App starting with a banking-grade Debt Tracker and Gemini MCP integration.',
+    'Modular one-stop Super App starting with a banking-grade Debt Tracker and Gemini MCP integration.',
   appleWebApp: {
     capable: true,
     statusBarStyle: 'default',
-    title: 'BaanFlow',
+    title: "Owen's HQ",
   },
 };
 

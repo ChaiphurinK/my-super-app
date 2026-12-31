@@ -23,7 +23,7 @@ function unauthorizedMcpResponse(request: NextRequest, message: string) {
     {
       status: 401,
       headers: {
-        'WWW-Authenticate': `Bearer realm="BaanFlow SuperApp MCP", resource_metadata="${appUrl}/.well-known/oauth-protected-resource"`,
+        'WWW-Authenticate': `Bearer realm="Owen's HQ MCP", resource_metadata="${appUrl}/.well-known/oauth-protected-resource"`,
         'Access-Control-Allow-Origin': '*',
       },
     },

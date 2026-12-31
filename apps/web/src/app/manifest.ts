@@ -2,9 +2,9 @@ import type { MetadataRoute } from 'next';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'BaanFlow — Personal Super App',
-    short_name: 'BaanFlow',
-    description: 'Personal modular Super App with banking-grade Debt Tracker and Gemini MCP.',
+    name: "Owen's HQ — One-stop Super App",
+    short_name: "Owen's HQ",
+    description: 'One-stop personal Super App with banking-grade Debt Tracker and Gemini MCP.',
     start_url: '/debts',
     display: 'standalone',
     background_color: '#F9F9FC',

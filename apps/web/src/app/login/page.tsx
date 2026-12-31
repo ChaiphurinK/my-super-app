@@ -77,13 +77,13 @@ function LoginForm() {
       <div className="w-full max-w-[400px] rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8">
         <div className="flex items-center gap-3 mb-6">
           <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--accent)] text-[var(--accent-fg)] font-heading font-bold text-lg">
-            B
+            O
           </div>
           <div>
             <h1 className="font-heading text-xl font-bold tracking-tight text-[var(--text-primary)]">
-              BaanFlow
+              Owen&apos;s HQ
             </h1>
-            <p className="text-xs text-[var(--text-muted)]">Personal OS · Private Access</p>
+            <p className="text-xs text-[var(--text-muted)]">One-stop Super App · Private Access</p>
           </div>
         </div>
 
