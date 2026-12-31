@@ -1,7 +1,14 @@
 {
   "name": "my-super-app",
   "version": "0.1.0",
+  "description": "Owen's HQ — Modular personal Super App with Banking-Grade Debt Tracker, Remote Streamable HTTP MCP Server, and OAuth 2.1",
   "private": true,
+  "license": "MIT",
+  "homepage": "https://my-super-app-gamma.vercel.app",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ChaiphurinK/my-super-app.git"
+  },
   "workspaces": [
     "apps/*",
     "packages/*"
