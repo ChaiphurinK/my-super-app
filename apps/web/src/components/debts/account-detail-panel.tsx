@@ -96,7 +96,9 @@ export function AccountDetailPanel({
               <h2 className="font-heading text-xl font-bold text-[var(--text-primary)] truncate">
                 {debt.name}
               </h2>
-              <CycleBadge status={debt.cycleStatus} daysUntilDue={debt.cycleDates.daysUntilDue} />
+              {debt.current_balance > 0 && (
+                <CycleBadge status={debt.cycleStatus} daysUntilDue={debt.cycleDates.daysUntilDue} />
+              )}
             </div>
             <p className="mt-1 text-xs text-[var(--text-muted)]">
               {formatDebtTypeLabel(debt.debt_type)}

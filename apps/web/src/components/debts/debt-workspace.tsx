@@ -429,6 +429,7 @@ export function DebtWorkspace({
             {visibleDebts.map((debt) => {
               const isSelected = selectedDebt?.id === debt.id;
               const isCard = debt.debt_type === 'credit_card' || debt.debt_type === 'cash_card';
+              const isZeroBalance = debt.current_balance <= 0;
 
               return (
                 <button
@@ -436,9 +437,13 @@ export function DebtWorkspace({
                   type="button"
                   onClick={() => setSelectedId(debt.id)}
                   className={`group pressable w-full text-left rounded-xl border p-4 cursor-pointer ${
-                    isSelected
-                      ? 'border-[var(--accent)] bg-[var(--bg-surface)] ring-1 ring-[var(--accent)]/25 shadow-xs'
-                      : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)] hover:-translate-y-0.5 hover:shadow-2xs'
+                    isZeroBalance
+                      ? isSelected
+                        ? 'border-[var(--border-strong)] bg-[var(--bg-surface-subtle)]/70 opacity-85 ring-1 ring-[var(--border-strong)]'
+                        : 'border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)]/40 opacity-50 grayscale-[45%] hover:opacity-75 hover:border-[var(--border-strong)]'
+                      : isSelected
+                        ? 'border-[var(--accent)] bg-[var(--bg-surface)] ring-1 ring-[var(--accent)]/25 shadow-xs'
+                        : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)] hover:-translate-y-0.5 hover:shadow-2xs'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
@@ -458,10 +463,12 @@ export function DebtWorkspace({
                         </div>
                       </div>
                     </div>
-                    <CycleBadge
-                      status={debt.cycleStatus}
-                      daysUntilDue={debt.cycleDates.daysUntilDue}
-                    />
+                    {!isZeroBalance && (
+                      <CycleBadge
+                        status={debt.cycleStatus}
+                        daysUntilDue={debt.cycleDates.daysUntilDue}
+                      />
+                    )}
                   </div>
 
                   <div className="mt-3.5 flex items-baseline justify-between gap-2 tabular-nums">

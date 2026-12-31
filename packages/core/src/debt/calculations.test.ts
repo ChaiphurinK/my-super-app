@@ -276,12 +276,36 @@ describe('Debt Tracker Core Calculations', () => {
         cycleDates: { daysUntilDue: 1 },
         cycleStatus: 'paid' as const,
       },
+      {
+        id: '4',
+        name: 'Xpress Cash',
+        source: 'Kasikornbank (KBank)',
+        current_balance: 0,
+        created_at: '2026-01-04',
+        creditAvailability: { utilizationPercent: 0 },
+        estimatedMinimumPayment: 0,
+        cycleDates: { daysUntilDue: 28 },
+        cycleStatus: 'paid' as const,
+      },
+      {
+        id: '5',
+        name: 'UP 2 ME',
+        source: 'CardX / SCB',
+        current_balance: 0,
+        created_at: '2026-01-05',
+        creditAvailability: { utilizationPercent: 0 },
+        estimatedMinimumPayment: 0,
+        cycleDates: { daysUntilDue: 8 },
+        cycleStatus: 'paid' as const,
+      },
     ];
 
-    expect(sortDebts(sample, 'provider', 'asc').map((d) => d.id)).toEqual(['2', '3', '1']);
-    // Paid items sink below unpaid items when sorting by due_in
-    expect(sortDebts(sample, 'due_in', 'asc').map((d) => d.id)).toEqual(['2', '1', '3']);
-    expect(sortDebts(sample, 'balance', 'desc').map((d) => d.id)).toEqual(['1', '2', '3']);
-    expect(sortDebts(sample, 'utilization', 'desc').map((d) => d.id)).toEqual(['2', '1', '3']);
+    expect(sortDebts(sample, 'provider', 'asc').map((d) => d.id)).toEqual(['2', '5', '3', '4', '1']);
+    // Unpaid > Paid-with-balance > Zero-balance sorted by due date (5 due in 8d before 4 due in 28d)
+    expect(sortDebts(sample, 'due_in', 'asc').map((d) => d.id)).toEqual(['2', '1', '3', '5', '4']);
+    // Default order keeps zero-balance cards at bottom sorted by due date
+    expect(sortDebts(sample, 'default', 'asc').map((d) => d.id)).toEqual(['1', '2', '3', '5', '4']);
+    expect(sortDebts(sample, 'balance', 'desc').map((d) => d.id)).toEqual(['1', '2', '3', '5', '4']);
+    expect(sortDebts(sample, 'utilization', 'desc').map((d) => d.id)).toEqual(['2', '1', '3', '4', '5']);
   });
 });
