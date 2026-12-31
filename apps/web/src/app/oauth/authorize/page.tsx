@@ -2,7 +2,7 @@
 
 import { Suspense, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { Check, Shield, Sparkles, X } from 'lucide-react';
+import { Check, Shield, X } from 'lucide-react';
 
 function AuthorizeContent() {
   const params = useSearchParams();
@@ -52,9 +52,13 @@ function AuthorizeContent() {
     <div className="min-h-screen flex items-center justify-center bg-[var(--bg-canvas)] px-4 py-12">
       <div className="w-full max-w-[440px] rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8">
         <div className="flex items-center gap-3 mb-5">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent-soft-fg)]">
-            <Sparkles className="h-5 w-5" />
-          </div>
+          <img
+            src="/brand/logo.png"
+            alt="Owen's HQ"
+            width={40}
+            height={40}
+            className="h-10 w-10 rounded-xl shadow-xs ring-1 ring-black/10 dark:ring-white/15"
+          />
           <div>
             <h1 className="font-heading text-lg font-bold text-[var(--text-primary)]">
               Connect External MCP App

@@ -76,9 +76,13 @@ function LoginForm() {
     <div className="min-h-screen flex items-center justify-center bg-[var(--bg-canvas)] px-4 py-12">
       <div className="w-full max-w-[400px] rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8">
         <div className="flex items-center gap-3 mb-6">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--accent)] text-[var(--accent-fg)] font-heading font-bold text-lg">
-            O
-          </div>
+          <img
+            src="/brand/logo.png"
+            alt="Owen's HQ"
+            width={42}
+            height={42}
+            className="h-[42px] w-[42px] rounded-xl shadow-xs ring-1 ring-black/10 dark:ring-white/15"
+          />
           <div>
             <h1 className="font-heading text-xl font-bold tracking-tight text-[var(--text-primary)]">
               Owen&apos;s HQ

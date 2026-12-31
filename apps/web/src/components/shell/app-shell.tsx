@@ -69,10 +69,14 @@ export function AppShell({ children, userEmail, mcpConnectedCount }: AppShellPro
       <aside className="hidden md:flex md:w-[240px] md:shrink-0 md:flex-col md:justify-between border-r border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-5 sticky top-0 h-screen">
         <div>
           {/* Brand Header */}
-          <Link href="/" className="flex items-center gap-2.5 px-2.5 mb-7">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--accent)] text-[var(--accent-fg)] font-heading font-bold text-sm">
-              O
-            </div>
+          <Link href="/" className="flex items-center gap-2.5 px-2.5 mb-7 group">
+            <img
+              src="/brand/logo.png"
+              alt="Owen's HQ"
+              width={34}
+              height={34}
+              className="h-[34px] w-[34px] rounded-lg shadow-xs ring-1 ring-black/10 dark:ring-white/10 transition-transform duration-150 group-hover:scale-105"
+            />
             <div className="leading-tight">
               <div className="font-heading text-[15px] font-bold tracking-tight text-[var(--text-primary)]">
                 Owen&apos;s HQ
@@ -191,9 +195,13 @@ export function AppShell({ children, userEmail, mcpConnectedCount }: AppShellPro
       {/* Mobile Top Bar */}
       <header className="md:hidden sticky top-0 z-30 flex items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3">
         <Link href="/" className="flex items-center gap-2">
-          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--accent)] text-[var(--accent-fg)] font-heading font-bold text-xs">
-            O
-          </div>
+          <img
+            src="/brand/logo.png"
+            alt="Owen's HQ"
+            width={28}
+            height={28}
+            className="h-7 w-7 rounded-lg shadow-xs ring-1 ring-black/10 dark:ring-white/10"
+          />
           <span className="font-heading text-sm font-bold text-[var(--text-primary)]">
             Owen&apos;s HQ
           </span>
