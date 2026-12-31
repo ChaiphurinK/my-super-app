@@ -6,6 +6,10 @@
    Stitch DESIGN.md Token System — Light-First Minimalist + Dark Mode Parity
    ========================================================================== */
 :root {
+  --font-mulish: 'Mulish';
+  --font-instrument-sans: 'Instrument Sans';
+  --font-spline-mono: 'Spline Sans Mono';
+
   --bg-canvas: #F9F9FC;
   --bg-surface: #FFFFFF;
   --bg-surface-subtle: #F3F3F6;

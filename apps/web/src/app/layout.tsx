@@ -1,28 +1,6 @@
 import type { Metadata, Viewport } from 'next';
-import { Instrument_Sans, Mulish, Spline_Sans_Mono } from 'next/font/google';
 import { ThemeProvider } from '@/components/providers/theme-provider';
 import './globals.css';
-
-const mulish = Mulish({
-  subsets: ['latin'],
-  weight: ['600', '700'],
-  variable: '--font-mulish',
-  display: 'swap',
-});
-
-const instrumentSans = Instrument_Sans({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-instrument-sans',
-  display: 'swap',
-});
-
-const splineMono = Spline_Sans_Mono({
-  subsets: ['latin'],
-  weight: ['400', '500'],
-  variable: '--font-spline-mono',
-  display: 'swap',
-});
 
 export const metadata: Metadata = {
   title: "Owen's HQ — One-stop Super App",
@@ -48,11 +26,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      suppressHydrationWarning
-      className={`${mulish.variable} ${instrumentSans.variable} ${splineMono.variable}`}
-    >
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Mulish:wght@600;700&family=Spline+Sans+Mono:wght@400;500&display=swap"
+        />
+      </head>
       <body className="min-h-screen antialiased selection:bg-[var(--accent-soft)] selection:text-[var(--accent-soft-fg)]">
         <ThemeProvider>{children}</ThemeProvider>
       </body>
