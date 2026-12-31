@@ -20,7 +20,11 @@ function isPublicPath(pathname: string): boolean {
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  if (isPublicPath(pathname)) {
+  // Public routes and API routes handle their own auth:
+  // - /api/mcp & /api/oauth use OAuth 2.1 / PAT Bearer tokens
+  // - /api/debts/* & /api/settings/* enforce requireAuthenticatedOwner() directly
+  // Skipping middleware getUser() on /api/* eliminates a duplicate Supabase Auth network hop per API call.
+  if (isPublicPath(pathname) || pathname.startsWith('/api/')) {
     return NextResponse.next();
   }
 

@@ -4,7 +4,7 @@ import { SupabaseDebtRepository } from '@superapp/db';
 import { requireAuthenticatedOwner } from '@/lib/supabase/server';
 
 export async function GET(
-  _request: NextRequest,
+  request: NextRequest,
   context: { params: Promise<{ id: string }> },
 ) {
   const auth = await requireAuthenticatedOwner();
@@ -12,7 +12,14 @@ export async function GET(
 
   try {
     const { id } = await context.params;
+    const { searchParams } = new URL(request.url);
     const repo = new SupabaseDebtRepository(auth.supabase);
+
+    if (searchParams.get('activity_only') === '1') {
+      const activity = await repo.getDebtActivity(auth.user.id, id);
+      return NextResponse.json(activity);
+    }
+
     const detail = await repo.getDebtDetail(auth.user.id, id);
     if (!detail) return NextResponse.json({ error: 'Debt not found' }, { status: 404 });
     return NextResponse.json(detail);

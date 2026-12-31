@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Calendar, Plus, TrendingDown } from 'lucide-react';
 import {
   formatCurrency,
@@ -29,6 +29,10 @@ interface DebtWorkspaceProps {
   initialDebts: DebtWithMetrics[];
   initialSummary: DebtPortfolioSummary;
   initialSelectedId?: string | null;
+  initialActivity?: {
+    transactions: DebtTransactionRecord[];
+    statements: DebtStatementRecord[];
+  };
 }
 
 const FILTER_TABS: Array<{ key: 'all' | DebtType; label: string }> = [
@@ -43,16 +47,30 @@ export function DebtWorkspace({
   initialDebts,
   initialSummary,
   initialSelectedId,
+  initialActivity,
 }: DebtWorkspaceProps) {
+  const defaultId = initialSelectedId ?? initialDebts[0]?.id ?? null;
   const [debts, setDebts] = useState<DebtWithMetrics[]>(initialDebts);
   const [summary, setSummary] = useState<DebtPortfolioSummary>(initialSummary);
   const [filter, setFilter] = useState<'all' | DebtType>('all');
-  const [selectedId, setSelectedId] = useState<string | null>(
-    initialSelectedId ?? initialDebts[0]?.id ?? null,
+  const [selectedId, setSelectedId] = useState<string | null>(defaultId);
+  const [transactions, setTransactions] = useState<DebtTransactionRecord[]>(
+    initialActivity?.transactions ?? [],
   );
-  const [transactions, setTransactions] = useState<DebtTransactionRecord[]>([]);
-  const [statements, setStatements] = useState<DebtStatementRecord[]>([]);
+  const [statements, setStatements] = useState<DebtStatementRecord[]>(
+    initialActivity?.statements ?? [],
+  );
   const [loadingDetail, setLoadingDetail] = useState(false);
+
+  // Stale-while-revalidate client cache so switching between accounts is instant (0ms)
+  const activityCacheRef = useRef<
+    Map<string, { transactions: DebtTransactionRecord[]; statements: DebtStatementRecord[] }>
+  >(
+    defaultId && initialActivity
+      ? new Map([[defaultId, initialActivity]])
+      : new Map(),
+  );
+  const skippedInitialFetchRef = useRef(Boolean(defaultId && initialActivity));
 
   const [modal, setModal] = useState<
     null | 'create' | 'edit' | 'payment' | 'activity' | 'statement' | 'convert'
@@ -71,47 +89,64 @@ export function DebtWorkspace({
     visibleDebts.find((d) => d.id === selectedId) ?? visibleDebts[0] ?? null;
 
   const refreshPortfolio = useCallback(async () => {
-    const [debtsRes, sumRes] = await Promise.all([
-      fetch('/api/debts'),
-      fetch('/api/debts/summary'),
-    ]);
-    if (debtsRes.ok) {
-      const data = await debtsRes.json();
+    const res = await fetch('/api/debts?include_summary=1');
+    if (res.ok) {
+      const data = await res.json();
       setDebts(data.debts ?? []);
-    }
-    if (sumRes.ok) {
-      const data = await sumRes.json();
       if (data.summary) setSummary(data.summary);
     }
   }, []);
 
-  const refreshSelectedDetail = useCallback(async (debtId: string) => {
-    setLoadingDetail(true);
+  const refreshSelectedDetail = useCallback(async (debtId: string, showSpinner: boolean = true) => {
+    if (showSpinner) setLoadingDetail(true);
     try {
-      const res = await fetch(`/api/debts/${debtId}`);
+      const res = await fetch(`/api/debts/${debtId}?activity_only=1`);
       if (res.ok) {
         const data = await res.json();
-        setTransactions(data.transactions ?? []);
-        setStatements(data.statements ?? []);
+        const next = {
+          transactions: (data.transactions ?? []) as DebtTransactionRecord[],
+          statements: (data.statements ?? []) as DebtStatementRecord[],
+        };
+        activityCacheRef.current.set(debtId, next);
+        setTransactions(next.transactions);
+        setStatements(next.statements);
       }
     } finally {
-      setLoadingDetail(false);
+      if (showSpinner) setLoadingDetail(false);
     }
   }, []);
 
   useEffect(() => {
-    if (selectedDebt) {
-      refreshSelectedDetail(selectedDebt.id);
-    } else {
+    if (!selectedDebt) {
       setTransactions([]);
       setStatements([]);
+      return;
     }
-  }, [selectedDebt?.id, refreshSelectedDetail]);
+
+    if (skippedInitialFetchRef.current && selectedDebt.id === defaultId) {
+      skippedInitialFetchRef.current = false;
+      return;
+    }
+
+    const cached = activityCacheRef.current.get(selectedDebt.id);
+    if (cached) {
+      setTransactions(cached.transactions);
+      setStatements(cached.statements);
+      // Silently revalidate in the background without flashing a loading spinner
+      void refreshSelectedDetail(selectedDebt.id, false);
+    } else {
+      void refreshSelectedDetail(selectedDebt.id, true);
+    }
+  }, [selectedDebt?.id, defaultId, refreshSelectedDetail]);
 
   async function handleSaved() {
-    await refreshPortfolio();
     if (selectedDebt) {
-      await refreshSelectedDetail(selectedDebt.id);
+      await Promise.all([
+        refreshPortfolio(),
+        refreshSelectedDetail(selectedDebt.id, false),
+      ]);
+    } else {
+      await refreshPortfolio();
     }
   }
 

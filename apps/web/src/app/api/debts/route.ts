@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createDebtSchema, debtStatusSchema, debtTypeSchema } from '@superapp/core';
-import { SupabaseDebtRepository } from '@superapp/db';
+import { computePortfolioSummaryFromDebts, SupabaseDebtRepository } from '@superapp/db';
 import { requireAuthenticatedOwner } from '@/lib/supabase/server';
 
 export async function GET(request: NextRequest) {
@@ -12,12 +12,19 @@ export async function GET(request: NextRequest) {
     const rawType = searchParams.get('debt_type');
     const rawStatus = searchParams.get('status');
     const source = searchParams.get('source') ?? undefined;
+    const includeSummary = searchParams.get('include_summary') === '1';
 
     const debtType = rawType ? debtTypeSchema.parse(rawType) : undefined;
     const status = rawStatus ? debtStatusSchema.parse(rawStatus) : undefined;
 
     const repo = new SupabaseDebtRepository(auth.supabase);
     const debts = await repo.listDebts(auth.user.id, { debtType, status, source });
+    if (includeSummary) {
+      return NextResponse.json({
+        debts,
+        summary: computePortfolioSummaryFromDebts(debts),
+      });
+    }
     return NextResponse.json({ debts });
   } catch (err) {
     return NextResponse.json(

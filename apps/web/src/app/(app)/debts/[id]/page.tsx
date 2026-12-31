@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
-import { SupabaseDebtRepository } from '@superapp/db';
+import { computePortfolioSummaryFromDebts, SupabaseDebtRepository } from '@superapp/db';
 import { requireAuthenticatedOwner } from '@/lib/supabase/server';
 import { DebtWorkspace } from '@/components/debts/debt-workspace';
 
@@ -17,14 +17,16 @@ export default async function DebtDetailRoutePage({
 
   const { id } = await params;
   const repo = new SupabaseDebtRepository(auth.supabase);
-  const [debts, summary] = await Promise.all([
+  const [debts, initialActivity] = await Promise.all([
     repo.listDebts(auth.user.id),
-    repo.getPortfolioSummary(auth.user.id),
+    repo.getDebtActivity(auth.user.id, id),
   ]);
 
   if (!debts.some((d) => d.id === id)) {
     notFound();
   }
+
+  const summary = computePortfolioSummaryFromDebts(debts);
 
   return (
     <div className="space-y-4">
@@ -35,7 +37,12 @@ export default async function DebtDetailRoutePage({
         <ArrowLeft className="h-3.5 w-3.5" />
         All Debt Accounts
       </Link>
-      <DebtWorkspace initialDebts={debts} initialSummary={summary} initialSelectedId={id} />
+      <DebtWorkspace
+        initialDebts={debts}
+        initialSummary={summary}
+        initialSelectedId={id}
+        initialActivity={initialActivity}
+      />
     </div>
   );
 }

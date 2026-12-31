@@ -190,6 +190,73 @@ function normalizeStatementRow(row: Record<string, unknown>): DebtStatementRecor
   };
 }
 
+export function computePortfolioSummaryFromDebts(
+  debts: DebtWithMetrics[],
+): DebtPortfolioSummary {
+  const activeDebts = debts.filter((d) => d.status === 'active');
+
+  const byType: DebtPortfolioSummary['byType'] = {
+    credit_card: { count: 0, totalBalance: 0 },
+    cash_card: { count: 0, totalBalance: 0 },
+    installment: { count: 0, totalBalance: 0 },
+    personal: { count: 0, totalBalance: 0 },
+  };
+
+  let totalOutstandingDebt = 0;
+  let totalMonthlyMinimum = 0;
+  let totalCreditLimit = 0;
+  let totalRevolvingUsed = 0;
+  let dueWithin7DaysAmount = 0;
+  let dueWithin7DaysCount = 0;
+  let overdueCount = 0;
+
+  for (const d of activeDebts) {
+    totalOutstandingDebt = roundMoney(totalOutstandingDebt + d.current_balance);
+    totalMonthlyMinimum = roundMoney(totalMonthlyMinimum + d.estimatedMinimumPayment);
+
+    const bucket = byType[d.debt_type];
+    bucket.count += 1;
+    bucket.totalBalance = roundMoney(bucket.totalBalance + d.current_balance);
+
+    if (d.credit_limit && d.credit_limit > 0) {
+      totalCreditLimit = roundMoney(totalCreditLimit + d.credit_limit);
+      totalRevolvingUsed = roundMoney(totalRevolvingUsed + d.creditAvailability.totalUsed);
+    }
+
+    if (d.cycleStatus === 'overdue') {
+      overdueCount += 1;
+    }
+    if (
+      d.cycleDates.daysUntilDue !== null &&
+      d.cycleDates.daysUntilDue >= 0 &&
+      d.cycleDates.daysUntilDue <= 7 &&
+      d.cycleStatus !== 'paid'
+    ) {
+      dueWithin7DaysCount += 1;
+      dueWithin7DaysAmount = roundMoney(dueWithin7DaysAmount + d.estimatedMinimumPayment);
+    }
+  }
+
+  const overallCreditUtilizationPercent =
+    totalCreditLimit > 0
+      ? Math.round((totalRevolvingUsed / totalCreditLimit) * 1000) / 10
+      : null;
+
+  return {
+    currency: activeDebts[0]?.currency ?? 'THB',
+    totalOutstandingDebt,
+    totalMonthlyMinimum,
+    totalCreditLimit,
+    totalRevolvingUsed,
+    overallCreditUtilizationPercent,
+    dueWithin7DaysAmount,
+    dueWithin7DaysCount,
+    overdueCount,
+    activeAccountsCount: activeDebts.length,
+    byType,
+  };
+}
+
 export class SupabaseDebtRepository implements IDebtRepository {
   constructor(private readonly client: DbClient) {}
 
@@ -240,26 +307,30 @@ export class SupabaseDebtRepository implements IDebtRepository {
   }
 
   async listDebts(userId: string, filters: DebtListFilters = {}): Promise<DebtWithMetrics[]> {
-    const { data: rawDebts, error } = await this.client
-      .from('debts')
-      .select('*')
-      .eq('user_id', userId)
-      .order('created_at', { ascending: true });
+    const [debtsRes, statementsRes] = await Promise.all([
+      this.client
+        .from('debts')
+        .select('*')
+        .eq('user_id', userId)
+        .order('created_at', { ascending: true }),
+      this.client
+        .from('debt_statements')
+        .select('*')
+        .eq('user_id', userId)
+        .order('statement_date', { ascending: false }),
+    ]);
 
-    if (error) throw new Error(`Failed to list debts: ${error.message}`);
+    if (debtsRes.error) throw new Error(`Failed to list debts: ${debtsRes.error.message}`);
+    if (statementsRes.error) {
+      throw new Error(`Failed to list statements: ${statementsRes.error.message}`);
+    }
 
-    const allDebts = (rawDebts ?? []).map((r) => normalizeDebtRow(r as Record<string, unknown>));
-
-    const { data: rawStatements, error: stmtError } = await this.client
-      .from('debt_statements')
-      .select('*')
-      .eq('user_id', userId)
-      .order('statement_date', { ascending: false });
-
-    if (stmtError) throw new Error(`Failed to list statements: ${stmtError.message}`);
+    const allDebts = (debtsRes.data ?? []).map((r) =>
+      normalizeDebtRow(r as Record<string, unknown>),
+    );
 
     const latestByDebt = new Map<string, DebtStatementRecord>();
-    for (const row of rawStatements ?? []) {
+    for (const row of statementsRes.data ?? []) {
       const s = normalizeStatementRow(row as Record<string, unknown>);
       if (!latestByDebt.has(s.debt_id)) {
         latestByDebt.set(s.debt_id, s);
@@ -282,17 +353,26 @@ export class SupabaseDebtRepository implements IDebtRepository {
     });
   }
 
-  async getDebtDetail(userId: string, debtId: string): Promise<DebtDetailResponse | null> {
-    const all = await this.listDebts(userId);
-    const debt = all.find((d) => d.id === debtId);
-    if (!debt) return null;
-
+  async getDebtActivity(
+    userId: string,
+    debtId: string,
+  ): Promise<{ transactions: DebtTransactionRecord[]; statements: DebtStatementRecord[] }> {
     const [transactions, statements] = await Promise.all([
       this.listTransactions(userId, debtId, 50),
       this.listStatements(userId, debtId),
     ]);
+    return { transactions, statements };
+  }
 
-    return { debt, transactions, statements };
+  async getDebtDetail(userId: string, debtId: string): Promise<DebtDetailResponse | null> {
+    const [all, activity] = await Promise.all([
+      this.listDebts(userId),
+      this.getDebtActivity(userId, debtId),
+    ]);
+    const debt = all.find((d) => d.id === debtId);
+    if (!debt) return null;
+
+    return { debt, transactions: activity.transactions, statements: activity.statements };
   }
 
   async createDebt(userId: string, input: CreateDebtInput): Promise<DebtRecord> {
@@ -525,68 +605,8 @@ export class SupabaseDebtRepository implements IDebtRepository {
   }
 
   async getPortfolioSummary(userId: string): Promise<DebtPortfolioSummary> {
-    const activeDebts = await this.listDebts(userId, { status: 'active' });
-
-    const byType: DebtPortfolioSummary['byType'] = {
-      credit_card: { count: 0, totalBalance: 0 },
-      cash_card: { count: 0, totalBalance: 0 },
-      installment: { count: 0, totalBalance: 0 },
-      personal: { count: 0, totalBalance: 0 },
-    };
-
-    let totalOutstandingDebt = 0;
-    let totalMonthlyMinimum = 0;
-    let totalCreditLimit = 0;
-    let totalRevolvingUsed = 0;
-    let dueWithin7DaysAmount = 0;
-    let dueWithin7DaysCount = 0;
-    let overdueCount = 0;
-
-    for (const d of activeDebts) {
-      totalOutstandingDebt = roundMoney(totalOutstandingDebt + d.current_balance);
-      totalMonthlyMinimum = roundMoney(totalMonthlyMinimum + d.estimatedMinimumPayment);
-
-      const bucket = byType[d.debt_type];
-      bucket.count += 1;
-      bucket.totalBalance = roundMoney(bucket.totalBalance + d.current_balance);
-
-      if (d.credit_limit && d.credit_limit > 0) {
-        totalCreditLimit = roundMoney(totalCreditLimit + d.credit_limit);
-        totalRevolvingUsed = roundMoney(totalRevolvingUsed + d.creditAvailability.totalUsed);
-      }
-
-      if (d.cycleStatus === 'overdue') {
-        overdueCount += 1;
-      }
-      if (
-        d.cycleDates.daysUntilDue !== null &&
-        d.cycleDates.daysUntilDue >= 0 &&
-        d.cycleDates.daysUntilDue <= 7 &&
-        d.cycleStatus !== 'paid'
-      ) {
-        dueWithin7DaysCount += 1;
-        dueWithin7DaysAmount = roundMoney(dueWithin7DaysAmount + d.estimatedMinimumPayment);
-      }
-    }
-
-    const overallCreditUtilizationPercent =
-      totalCreditLimit > 0
-        ? Math.round((totalRevolvingUsed / totalCreditLimit) * 1000) / 10
-        : null;
-
-    return {
-      currency: activeDebts[0]?.currency ?? 'THB',
-      totalOutstandingDebt,
-      totalMonthlyMinimum,
-      totalCreditLimit,
-      totalRevolvingUsed,
-      overallCreditUtilizationPercent,
-      dueWithin7DaysAmount,
-      dueWithin7DaysCount,
-      overdueCount,
-      activeAccountsCount: activeDebts.length,
-      byType,
-    };
+    const debts = await this.listDebts(userId, { status: 'active' });
+    return computePortfolioSummaryFromDebts(debts);
   }
 
   async getUpcomingObligations(

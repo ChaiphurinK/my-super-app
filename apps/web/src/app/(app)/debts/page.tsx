@@ -1,4 +1,4 @@
-import { SupabaseDebtRepository } from '@superapp/db';
+import { computePortfolioSummaryFromDebts, SupabaseDebtRepository } from '@superapp/db';
 import { requireAuthenticatedOwner } from '@/lib/supabase/server';
 import { DebtWorkspace } from '@/components/debts/debt-workspace';
 
@@ -9,10 +9,19 @@ export default async function DebtsPage() {
   if (!auth.ok) return null;
 
   const repo = new SupabaseDebtRepository(auth.supabase);
-  const [debts, summary] = await Promise.all([
-    repo.listDebts(auth.user.id),
-    repo.getPortfolioSummary(auth.user.id),
-  ]);
+  const debts = await repo.listDebts(auth.user.id);
+  const summary = computePortfolioSummaryFromDebts(debts);
+  const firstDebt = debts[0];
+  const initialActivity = firstDebt
+    ? await repo.getDebtActivity(auth.user.id, firstDebt.id)
+    : undefined;
 
-  return <DebtWorkspace initialDebts={debts} initialSummary={summary} />;
+  return (
+    <DebtWorkspace
+      initialDebts={debts}
+      initialSummary={summary}
+      initialSelectedId={firstDebt?.id ?? null}
+      initialActivity={initialActivity}
+    />
+  );
 }
