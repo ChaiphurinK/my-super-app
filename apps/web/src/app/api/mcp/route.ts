@@ -87,12 +87,49 @@ export async function POST(request: NextRequest) {
   return handleMcpRequest(request);
 }
 
+/**
+ * Per the MCP Streamable HTTP specification, a stateless server that does not
+ * offer standalone server-initiated SSE streams MUST return 405 Method Not Allowed
+ * on authenticated GET requests so clients do not retry an empty SSE stream.
+ */
 export async function GET(request: NextRequest) {
-  return handleMcpRequest(request);
+  const authHeader = request.headers.get('authorization') ?? '';
+  const match = authHeader.match(/^Bearer\s+(.+)$/i);
+  const rawToken = match?.[1]?.trim();
+
+  if (!rawToken) {
+    return unauthorizedMcpResponse(
+      request,
+      'Missing Authorization Bearer token (OAuth access token or Personal Access Token).',
+    );
+  }
+
+  return NextResponse.json(
+    {
+      jsonrpc: '2.0',
+      error: {
+        code: -32000,
+        message: 'Standalone GET SSE stream is not offered by this stateless MCP server; use POST.',
+      },
+      id: null,
+    },
+    {
+      status: 405,
+      headers: {
+        Allow: 'POST, DELETE, OPTIONS',
+        'Access-Control-Allow-Origin': '*',
+      },
+    },
+  );
 }
 
-export async function DELETE(request: NextRequest) {
-  return handleMcpRequest(request);
+export async function DELETE() {
+  return new NextResponse(null, {
+    status: 204,
+    headers: {
+      'Access-Control-Allow-Origin': '*',
+    },
+  });
 }
 
 export async function OPTIONS() {
