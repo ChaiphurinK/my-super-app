@@ -1,9 +1,11 @@
 import {
+  advanceDateByOneMonthUTC,
   computeAvailableCredit,
   computeCycleStatus,
   computeMinimumPayment,
   computeNextCycleDates,
   computeTransactionDelta,
+  formatIsoDateUTC,
   roundMoney,
   type CloseStatementInput,
   type ConvertToInstallmentInput,
@@ -16,6 +18,7 @@ import {
   type DebtStatus,
   type DebtTransactionRecord,
   type DebtType,
+  type MarkCyclePaidInput,
   type RecordTransactionInput,
   type SourceActor,
   type UpdateDebtInput,
@@ -91,6 +94,10 @@ export interface IDebtRepository {
     transactionId: string,
   ): Promise<{ deletedTransactionId: string; debt: DebtRecord }>;
   closeStatement(userId: string, input: CloseStatementInput): Promise<DebtStatementRecord>;
+  markCyclePaid(
+    userId: string,
+    input: MarkCyclePaidInput,
+  ): Promise<{ debt: DebtRecord; statement: DebtStatementRecord; nextDueDate: string }>;
   listStatements(userId: string, debtId: string): Promise<DebtStatementRecord[]>;
   convertToInstallment(
     userId: string,
@@ -552,6 +559,95 @@ export class SupabaseDebtRepository implements IDebtRepository {
       .eq('user_id', userId);
 
     return normalizeStatementRow(data as Record<string, unknown>);
+  }
+
+  async markCyclePaid(
+    userId: string,
+    input: MarkCyclePaidInput,
+  ): Promise<{ debt: DebtRecord; statement: DebtStatementRecord; nextDueDate: string }> {
+    const { data: debtRow, error: debtErr } = await this.client
+      .from('debts')
+      .select('*')
+      .eq('id', input.debt_id)
+      .eq('user_id', userId)
+      .single();
+
+    if (debtErr || !debtRow) throw new Error('Debt account not found');
+    const debt = normalizeDebtRow(debtRow as Record<string, unknown>);
+
+    const today = new Date();
+    const todayIso = formatIsoDateUTC(today);
+
+    const existingStatements = await this.listStatements(userId, input.debt_id);
+    const openStatement = existingStatements.find((s) => s.status !== 'paid') ?? null;
+
+    const computedCycle = computeNextCycleDates(
+      debt.statement_day,
+      debt.payment_due_day,
+      today,
+      openStatement?.due_date ?? debt.next_due_date,
+    );
+
+    const paidDueDate =
+      input.paid_due_date ??
+      openStatement?.due_date ??
+      computedCycle.nextDueDate ??
+      todayIso;
+
+    const nextDueDate = advanceDateByOneMonthUTC(paidDueDate, debt.payment_due_day);
+
+    let statement: DebtStatementRecord;
+    if (openStatement) {
+      const { data: updatedStmt, error: stmtErr } = await this.client
+        .from('debt_statements')
+        .update({
+          amount_paid: openStatement.statement_balance,
+          status: 'paid',
+        })
+        .eq('id', openStatement.id)
+        .eq('user_id', userId)
+        .select('*')
+        .single();
+
+      if (stmtErr) throw new Error(`Failed to mark statement paid: ${stmtErr.message}`);
+      statement = normalizeStatementRow(updatedStmt as Record<string, unknown>);
+    } else {
+      const minDue = computeMinimumPayment(debt, debt.current_balance);
+      const stmtBalance = roundMoney(debt.current_balance);
+      const { data: createdStmt, error: stmtErr } = await this.client
+        .from('debt_statements')
+        .insert({
+          user_id: userId,
+          debt_id: input.debt_id,
+          statement_date: todayIso,
+          due_date: paidDueDate,
+          statement_balance: stmtBalance,
+          minimum_due: minDue,
+          amount_paid: stmtBalance,
+          status: 'paid',
+        })
+        .select('*')
+        .single();
+
+      if (stmtErr) throw new Error(`Failed to record paid cycle statement: ${stmtErr.message}`);
+      statement = normalizeStatementRow(createdStmt as Record<string, unknown>);
+    }
+
+    const { data: updatedDebt, error: updErr } = await this.client
+      .from('debts')
+      .update({ next_due_date: nextDueDate })
+      .eq('id', input.debt_id)
+      .eq('user_id', userId)
+      .select('*')
+      .single();
+
+    if (updErr) throw new Error(`Failed to advance next_due_date: ${updErr.message}`);
+
+    return {
+      debt: normalizeDebtRow(updatedDebt as Record<string, unknown>),
+      statement,
+      nextDueDate,
+    };
   }
 
   async listStatements(userId: string, debtId: string): Promise<DebtStatementRecord[]> {

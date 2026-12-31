@@ -111,6 +111,7 @@ export function DebtAccountModal({
   const [paymentDueDay, setPaymentDueDay] = useState(
     initialDebt?.payment_due_day ? String(initialDebt.payment_due_day) : '',
   );
+  const [nextDueDate, setNextDueDate] = useState(initialDebt?.next_due_date ?? '');
   const [totalInstallments, setTotalInstallments] = useState(
     initialDebt?.total_installments ? String(initialDebt.total_installments) : '',
   );
@@ -165,6 +166,7 @@ export function DebtAccountModal({
         min_payment_floor: isInstallment ? 0 : Number(minPaymentFloor) || 0,
         statement_day: statementDay ? Number(statementDay) : null,
         payment_due_day: paymentDueDay ? Number(paymentDueDay) : null,
+        next_due_date: nextDueDate.trim() ? nextDueDate.trim() : null,
         total_installments:
           isInstallment && totalInstallments ? Number(totalInstallments) : null,
         paid_installments:
@@ -529,7 +531,7 @@ export function DebtAccountModal({
           </>
         )}
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
             <label className={labelCls}>Statement Day (1–31)</label>
             <input
@@ -552,6 +554,15 @@ export function DebtAccountModal({
               onChange={(e) => setPaymentDueDay(e.target.value)}
               placeholder="5"
               className={`${inputCls} tabular-nums`}
+            />
+          </div>
+          <div>
+            <label className={labelCls}>Next Due Date (Override)</label>
+            <input
+              type="date"
+              value={nextDueDate}
+              onChange={(e) => setNextDueDate(e.target.value)}
+              className={inputCls}
             />
           </div>
         </div>

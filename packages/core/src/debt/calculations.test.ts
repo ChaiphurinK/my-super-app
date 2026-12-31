@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  advanceDateByOneMonthUTC,
   comparePayoffStrategies,
   computeAvailableCredit,
   computeCycleStatus,
@@ -145,6 +146,26 @@ describe('Debt Tracker Core Calculations', () => {
         today,
       ),
     ).toBe('paid');
+
+    // Once today passes the paid statement's due_date, cycle status resumes tracking next_due_date
+    const afterPaidCycle = new Date(Date.UTC(2026, 0, 21)); // 2026-01-21
+    expect(
+      computeCycleStatus(
+        { ...baseDebt, next_due_date: '2026-02-20' },
+        {
+          due_date: '2026-01-20',
+          statement_balance: 20000,
+          minimum_due: 2000,
+          amount_paid: 20000,
+          status: 'paid',
+        },
+        afterPaidCycle,
+      ),
+    ).toBe('upcoming');
+
+    expect(advanceDateByOneMonthUTC('2026-12-31', 31)).toBe('2027-01-31');
+    expect(advanceDateByOneMonthUTC('2027-01-31', 31)).toBe('2027-02-28');
+    expect(advanceDateByOneMonthUTC('2027-01-02', 2)).toBe('2027-02-02');
   });
 
   it('estimates daily interest for cash cards', () => {

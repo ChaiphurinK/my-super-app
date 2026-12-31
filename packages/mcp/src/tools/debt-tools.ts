@@ -307,6 +307,27 @@ export const debtTools: SuperAppToolDefinition<z.ZodRawShape>[] = [
   }),
 
   defineTool({
+    name: 'debt_mark_cycle_paid',
+    module: 'debt-tracker',
+    title: 'Mark Current Billing Cycle Paid',
+    description:
+      'Marks the current billing cycle as paid WITHOUT changing current_balance (ideal when a card was already paid ahead of its due date or before import). Clears Due Within 7 Days, flips badge to Paid for the cycle, and advances next_due_date to next month.',
+    inputShape: {
+      debt_id: z.string().uuid().describe('UUID of the debt account'),
+      paid_due_date: isoDateSchema
+        .optional()
+        .describe('Optional due date (YYYY-MM-DD) of the cycle being marked paid'),
+    },
+    readOnly: false,
+    destructive: false,
+    requiredScope: 'mcp:write',
+    execute: async (args, ctx) => {
+      const result = await ctx.debtRepo.markCyclePaid(ctx.userId, args);
+      return { ...result };
+    },
+  }),
+
+  defineTool({
     name: 'debt_convert_to_installment',
     module: 'debt-tracker',
     title: 'Convert Balance to Installment Plan',

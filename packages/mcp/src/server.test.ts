@@ -58,6 +58,7 @@ function createMockContext(overrides: Partial<McpExecutionContext> = {}): {
     listTransactions: vi.fn(async () => []),
     deleteTransaction: vi.fn(),
     closeStatement: vi.fn(),
+    markCyclePaid: vi.fn(),
     listStatements: vi.fn(async () => []),
     convertToInstallment: vi.fn(),
     getPortfolioSummary: vi.fn(async () => ({
@@ -95,8 +96,8 @@ function createMockContext(overrides: Partial<McpExecutionContext> = {}): {
 }
 
 describe('Super App MCP Server & Tool Guardrails', () => {
-  it('registers all 13 Debt Tracker tools and initializes an McpServer', () => {
-    expect(ALL_SUPERAPP_TOOLS).toHaveLength(13);
+  it('registers all 14 Debt Tracker tools and initializes an McpServer', () => {
+    expect(ALL_SUPERAPP_TOOLS).toHaveLength(14);
     const { ctx } = createMockContext();
     const server = createSuperAppMcpServer(ctx);
     expect(server).toBeDefined();

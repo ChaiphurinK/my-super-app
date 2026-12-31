@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import {
   ArrowRightLeft,
+  CheckCircle2,
   FileText,
   Pencil,
   PlusCircle,
@@ -30,6 +31,8 @@ interface AccountDetailPanelProps {
   onLogActivity: () => void;
   onCloseStatement: () => void;
   onConvertInstallment: () => void;
+  onMarkCyclePaid: () => void;
+  markingCyclePaid?: boolean;
   onEdit: () => void;
   onDeleteDebt: () => void;
   onDeleteTransaction: (txId: string) => void;
@@ -56,6 +59,8 @@ export function AccountDetailPanel({
   onLogActivity,
   onCloseStatement,
   onConvertInstallment,
+  onMarkCyclePaid,
+  markingCyclePaid = false,
   onEdit,
   onDeleteDebt,
   onDeleteTransaction,
@@ -236,6 +241,18 @@ export function AccountDetailPanel({
           <Wallet className="h-3.5 w-3.5" />
           Record Payment
         </button>
+        {debt.status === 'active' && debt.current_balance > 0 && debt.cycleStatus !== 'paid' && (
+          <button
+            type="button"
+            disabled={markingCyclePaid}
+            onClick={onMarkCyclePaid}
+            title="Mark this billing cycle paid without changing your current balance (advances next due date to next month)"
+            className="pressable inline-flex items-center gap-1.5 rounded-lg border border-[var(--success)]/40 bg-[var(--success-soft)] px-3.5 py-2 text-xs sm:text-sm font-medium text-[var(--success-soft-fg)] hover:opacity-90 disabled:opacity-50 cursor-pointer"
+          >
+            <CheckCircle2 className="h-3.5 w-3.5" />
+            {markingCyclePaid ? 'Marking Paid…' : 'Mark Cycle Paid'}
+          </button>
+        )}
         <button
           type="button"
           onClick={onLogActivity}

@@ -81,6 +81,7 @@ export function DebtWorkspace({
     | { kind: 'delete_tx'; debtId: string; txId: string }
   >(null);
   const [confirmLoading, setConfirmLoading] = useState(false);
+  const [markingCyclePaid, setMarkingCyclePaid] = useState(false);
 
   const visibleDebts =
     filter === 'all' ? debts : debts.filter((d) => d.debt_type === filter);
@@ -147,6 +148,23 @@ export function DebtWorkspace({
       ]);
     } else {
       await refreshPortfolio();
+    }
+  }
+
+  async function handleMarkCyclePaid() {
+    if (!selectedDebt) return;
+    setMarkingCyclePaid(true);
+    try {
+      const res = await fetch(`/api/debts/${selectedDebt.id}/mark-cycle-paid`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({}),
+      });
+      if (res.ok) {
+        await handleSaved();
+      }
+    } finally {
+      setMarkingCyclePaid(false);
     }
   }
 
@@ -383,6 +401,8 @@ export function DebtWorkspace({
                   onLogActivity={() => setModal('activity')}
                   onCloseStatement={() => setModal('statement')}
                   onConvertInstallment={() => setModal('convert')}
+                  onMarkCyclePaid={handleMarkCyclePaid}
+                  markingCyclePaid={markingCyclePaid}
                   onEdit={() => setModal('edit')}
                   onDeleteDebt={requestDeleteDebt}
                   onDeleteTransaction={requestDeleteTransaction}

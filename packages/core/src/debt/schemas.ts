@@ -192,6 +192,12 @@ export const closeStatementSchema = z.object({
 });
 export type CloseStatementInput = z.infer<typeof closeStatementSchema>;
 
+export const markCyclePaidSchema = z.object({
+  debt_id: z.string().uuid(),
+  paid_due_date: isoDateSchema.optional(),
+});
+export type MarkCyclePaidInput = z.infer<typeof markCyclePaidSchema>;
+
 export const convertToInstallmentSchema = z.object({
   source_debt_id: z.string().uuid(),
   plan_name: z.string().trim().min(1).max(100),

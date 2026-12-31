@@ -187,6 +187,16 @@ export function diffDaysUTC(fromIso: string, toIso: string): number {
 }
 
 /**
+ * Advances an ISO date (YYYY-MM-DD) by one calendar month, respecting an optional preferred day-of-month
+ * (clamped safely to the target month's last day, e.g., day 31 -> Feb 28).
+ */
+export function advanceDateByOneMonthUTC(isoDate: string, preferredDay?: number | null): string {
+  const d = parseIsoDateUTC(isoDate);
+  const targetDay = preferredDay ?? d.getUTCDate();
+  return formatIsoDateUTC(clampDayInMonth(d.getUTCFullYear(), d.getUTCMonth() + 1, targetDay));
+}
+
+/**
  * Computes the next upcoming statement closing date and payment due date relative to referenceDate.
  */
 export function computeNextCycleDates(
@@ -243,20 +253,28 @@ export function computeCycleStatus(
   const todayIso = formatIsoDateUTC(today);
 
   if (latestStatement) {
-    if (
+    const isStatementPaid =
       latestStatement.status === 'paid' ||
       (latestStatement.statement_balance > 0 &&
-        latestStatement.amount_paid >= latestStatement.statement_balance)
-    ) {
-      return 'paid';
+        latestStatement.amount_paid >= latestStatement.statement_balance);
+
+    if (isStatementPaid) {
+      // Show "Paid" through the paid statement's due date; once past it, resume tracking the next cycle.
+      if (todayIso <= latestStatement.due_date) {
+        return 'paid';
+      }
+    } else {
+      const days = diffDaysUTC(todayIso, latestStatement.due_date);
+      if (days < 0) return 'overdue';
+      if (
+        latestStatement.amount_paid > 0 &&
+        latestStatement.amount_paid < latestStatement.statement_balance
+      ) {
+        return days <= 7 ? 'due_soon' : 'partial';
+      }
+      if (days <= 7) return 'due_soon';
+      return 'upcoming';
     }
-    const days = diffDaysUTC(todayIso, latestStatement.due_date);
-    if (days < 0) return 'overdue';
-    if (latestStatement.amount_paid > 0 && latestStatement.amount_paid < latestStatement.statement_balance) {
-      return days <= 7 ? 'due_soon' : 'partial';
-    }
-    if (days <= 7) return 'due_soon';
-    return 'upcoming';
   }
 
   const { daysUntilDue } = computeNextCycleDates(
