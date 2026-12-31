@@ -1,16 +1,26 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { Calendar, Plus, TrendingDown } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ArrowDownWideNarrow,
+  ArrowUpNarrowWide,
+  Calendar,
+  Plus,
+  TrendingDown,
+} from 'lucide-react';
+import {
+  DEBT_SORT_OPTIONS,
   formatCurrency,
   formatDayOrdinal,
   formatDebtTypeLabel,
   formatPercent,
+  sortDebts,
+  type DebtSortKey,
   type DebtStatementRecord,
   type DebtTransactionRecord,
   type DebtType,
+  type SortDirection,
 } from '@superapp/core';
 import type { DebtPortfolioSummary, DebtWithMetrics } from '@superapp/db';
 import { AccountDetailPanel } from './account-detail-panel';
@@ -53,6 +63,8 @@ export function DebtWorkspace({
   const [debts, setDebts] = useState<DebtWithMetrics[]>(initialDebts);
   const [summary, setSummary] = useState<DebtPortfolioSummary>(initialSummary);
   const [filter, setFilter] = useState<'all' | DebtType>('all');
+  const [sortBy, setSortBy] = useState<DebtSortKey>('default');
+  const [sortDir, setSortDir] = useState<SortDirection>('asc');
   const [selectedId, setSelectedId] = useState<string | null>(defaultId);
   const [transactions, setTransactions] = useState<DebtTransactionRecord[]>(
     initialActivity?.transactions ?? [],
@@ -83,8 +95,55 @@ export function DebtWorkspace({
   const [confirmLoading, setConfirmLoading] = useState(false);
   const [markingCyclePaid, setMarkingCyclePaid] = useState(false);
 
-  const visibleDebts =
-    filter === 'all' ? debts : debts.filter((d) => d.debt_type === filter);
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem('owens-hq.debt-sort');
+      if (saved) {
+        const parsed = JSON.parse(saved) as { sortBy?: DebtSortKey; sortDir?: SortDirection };
+        if (parsed.sortBy && DEBT_SORT_OPTIONS.some((o) => o.key === parsed.sortBy)) {
+          setSortBy(parsed.sortBy);
+        }
+        if (parsed.sortDir === 'asc' || parsed.sortDir === 'desc') {
+          setSortDir(parsed.sortDir);
+        }
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
+
+  function handleSortChange(nextKey: DebtSortKey) {
+    const opt = DEBT_SORT_OPTIONS.find((o) => o.key === nextKey);
+    const nextDir: SortDirection = opt?.defaultDirection ?? 'asc';
+    setSortBy(nextKey);
+    setSortDir(nextDir);
+    try {
+      window.localStorage.setItem(
+        'owens-hq.debt-sort',
+        JSON.stringify({ sortBy: nextKey, sortDir: nextDir }),
+      );
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  function handleToggleSortDir() {
+    const nextDir: SortDirection = sortDir === 'asc' ? 'desc' : 'asc';
+    setSortDir(nextDir);
+    try {
+      window.localStorage.setItem(
+        'owens-hq.debt-sort',
+        JSON.stringify({ sortBy, sortDir: nextDir }),
+      );
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  const visibleDebts = useMemo(() => {
+    const filtered = filter === 'all' ? debts : debts.filter((d) => d.debt_type === filter);
+    return sortDebts(filtered, sortBy, sortDir);
+  }, [debts, filter, sortBy, sortDir]);
 
   const selectedDebt =
     visibleDebts.find((d) => d.id === selectedId) ?? visibleDebts[0] ?? null;
@@ -287,25 +346,61 @@ export function DebtWorkspace({
         </div>
       </div>
 
-      {/* Category Filter Pills */}
-      <div className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1">
-        {FILTER_TABS.map((tab) => {
-          const isActive = filter === tab.key;
-          return (
-            <button
-              key={tab.key}
-              type="button"
-              onClick={() => setFilter(tab.key)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
-                isActive
-                  ? 'bg-[var(--bg-surface-subtle)] text-[var(--text-primary)] border border-[var(--border-strong)]'
-                  : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] border border-transparent'
-              }`}
-            >
-              {tab.label}
-            </button>
-          );
-        })}
+      {/* Category Filter Pills + Sort Controls */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1 self-start">
+          {FILTER_TABS.map((tab) => {
+            const isActive = filter === tab.key;
+            return (
+              <button
+                key={tab.key}
+                type="button"
+                onClick={() => setFilter(tab.key)}
+                className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                  isActive
+                    ? 'bg-[var(--bg-surface-subtle)] text-[var(--text-primary)] border border-[var(--border-strong)]'
+                    : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] border border-transparent'
+                }`}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="inline-flex items-center gap-1.5 self-start sm:self-auto">
+          <label
+            htmlFor="debt-sort-select"
+            className="text-xs font-medium text-[var(--text-muted)] mr-0.5"
+          >
+            Sort by
+          </label>
+          <select
+            id="debt-sort-select"
+            value={sortBy}
+            onChange={(e) => handleSortChange(e.target.value as DebtSortKey)}
+            className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)] focus:border-[var(--accent)] focus:outline-none cursor-pointer"
+          >
+            {DEBT_SORT_OPTIONS.map((opt) => (
+              <option key={opt.key} value={opt.key}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
+          <button
+            type="button"
+            onClick={handleToggleSortDir}
+            title={sortDir === 'asc' ? 'Ascending (click to reverse)' : 'Descending (click to reverse)'}
+            aria-label={sortDir === 'asc' ? 'Sort ascending' : 'Sort descending'}
+            className="pressable flex h-[30px] w-[30px] items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] cursor-pointer"
+          >
+            {sortDir === 'asc' ? (
+              <ArrowUpNarrowWide className="h-3.5 w-3.5" />
+            ) : (
+              <ArrowDownWideNarrow className="h-3.5 w-3.5" />
+            )}
+          </button>
+        </div>
       </div>
 
       {/* Option B Split Workspace: Left Selectable List + Right Live Account Detail */}

@@ -16,6 +16,7 @@ import {
   DEBT_TRANSACTION_CATEGORIES,
   getSuggestedCategoryForTxType,
 } from './categories';
+import { sortDebts } from './sort';
 
 describe('Debt Tracker Core Calculations', () => {
   it('computes signed transaction deltas accurately', () => {
@@ -238,5 +239,49 @@ describe('Debt Tracker Core Calculations', () => {
     expect(getSuggestedCategoryForTxType('interest')).toBe('Interest');
     expect(getSuggestedCategoryForTxType('cash_advance')).toBe('Cash Withdrawal');
     expect(getSuggestedCategoryForTxType('charge')).toBeUndefined();
+  });
+
+  it('sorts accounts by provider, due_in, balance, and utilization accurately', () => {
+    const sample = [
+      {
+        id: '1',
+        name: 'So Chill',
+        source: 'ttb (TMBThanachart)',
+        current_balance: 43783.28,
+        created_at: '2026-01-01',
+        creditAvailability: { utilizationPercent: 47.1 },
+        estimatedMinimumPayment: 3502.66,
+        cycleDates: { daysUntilDue: 10 },
+        cycleStatus: 'upcoming' as const,
+      },
+      {
+        id: '2',
+        name: 'Flex',
+        source: 'CardX / SCB',
+        current_balance: 35355.48,
+        created_at: '2026-01-02',
+        creditAvailability: { utilizationPercent: 88.4 },
+        estimatedMinimumPayment: 1060.66,
+        cycleDates: { daysUntilDue: 2 },
+        cycleStatus: 'due_soon' as const,
+      },
+      {
+        id: '3',
+        name: 'Shopee',
+        source: 'Kasikornbank (KBank)',
+        current_balance: 1060,
+        created_at: '2026-01-03',
+        creditAvailability: { utilizationPercent: 2.7 },
+        estimatedMinimumPayment: 84.8,
+        cycleDates: { daysUntilDue: 1 },
+        cycleStatus: 'paid' as const,
+      },
+    ];
+
+    expect(sortDebts(sample, 'provider', 'asc').map((d) => d.id)).toEqual(['2', '3', '1']);
+    // Paid items sink below unpaid items when sorting by due_in
+    expect(sortDebts(sample, 'due_in', 'asc').map((d) => d.id)).toEqual(['2', '1', '3']);
+    expect(sortDebts(sample, 'balance', 'desc').map((d) => d.id)).toEqual(['1', '2', '3']);
+    expect(sortDebts(sample, 'utilization', 'desc').map((d) => d.id)).toEqual(['2', '1', '3']);
   });
 });
