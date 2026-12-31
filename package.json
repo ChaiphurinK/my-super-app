@@ -1,0 +1,23 @@
+{
+  "name": "my-super-app",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=@superapp/web",
+    "build": "npm run build --workspace=@superapp/web",
+    "start": "npm run start --workspace=@superapp/web",
+    "lint": "npm run lint --workspace=@superapp/web",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "typescript": "^5.8.3",
+    "vitest": "^3.1.4"
+  }
+}
