@@ -79,7 +79,7 @@ export function AccountDetailPanel({
     debt.apr > 0 ? estimateDailyInterest(debt.current_balance, debt.apr, 30) : 0;
 
   return (
-    <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6">
+    <div className="atmosphere-glass rounded-3xl p-5 sm:p-6">
       {/* Header: Card Illustration + Identity + Statement Balance */}
       <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-5 pb-5 border-b border-[var(--border-subtle)]">
         <div className="flex flex-col sm:flex-row sm:items-center gap-4 min-w-0">

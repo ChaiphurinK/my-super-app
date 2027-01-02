@@ -4,6 +4,7 @@ import {
   createServiceRoleClient,
   SupabaseAuditRepository,
   SupabaseAuthTokenRepository,
+  SupabaseCashflowRepository,
   SupabaseDebtRepository,
 } from '@superapp/db';
 import { createSuperAppMcpServer } from '@superapp/mcp';
@@ -64,6 +65,7 @@ async function handleMcpRequest(request: NextRequest): Promise<Response> {
     clientLabel: verified.clientLabel,
     scopes: verified.scopes,
     debtRepo: new SupabaseDebtRepository(serviceClient),
+    cashflowRepo: new SupabaseCashflowRepository(serviceClient),
     auditRepo: new SupabaseAuditRepository(serviceClient),
   });
 

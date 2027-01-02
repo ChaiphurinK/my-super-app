@@ -17,6 +17,21 @@ function isPublicPath(pathname: string): boolean {
   return PUBLIC_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
 }
 
+function buildLoginRedirectUrl(request: NextRequest): URL {
+  const forwardedHost = request.headers.get('x-forwarded-host');
+  const host = forwardedHost || request.headers.get('host');
+  if (host && !host.startsWith('0.0.0.0')) {
+    const proto =
+      request.headers.get('x-forwarded-proto') ||
+      (host.startsWith('localhost') || host.startsWith('127.0.0.1') || host.startsWith('192.168.')
+        ? 'http'
+        : 'https');
+    return new URL('/login', `${proto}://${host}`);
+  }
+  const configured = process.env.NEXT_PUBLIC_APP_URL?.trim();
+  return new URL('/login', configured || request.url);
+}
+
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
@@ -39,7 +54,7 @@ export async function middleware(request: NextRequest) {
         { status: 503 },
       );
     }
-    const loginUrl = new URL('/login', request.url);
+    const loginUrl = buildLoginRedirectUrl(request);
     loginUrl.searchParams.set('error', 'setup_required');
     return NextResponse.redirect(loginUrl);
   }
@@ -71,7 +86,7 @@ export async function middleware(request: NextRequest) {
     if (pathname.startsWith('/api/')) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
-    const loginUrl = new URL('/login', request.url);
+    const loginUrl = buildLoginRedirectUrl(request);
     const fullTarget = `${pathname}${request.nextUrl.search}`;
     if (fullTarget && fullTarget !== '/') {
       loginUrl.searchParams.set('next', fullTarget);
@@ -87,7 +102,7 @@ export async function middleware(request: NextRequest) {
         { status: 403 },
       );
     }
-    const loginUrl = new URL('/login', request.url);
+    const loginUrl = buildLoginRedirectUrl(request);
     loginUrl.searchParams.set('error', 'not_allowed');
     return NextResponse.redirect(loginUrl);
   }

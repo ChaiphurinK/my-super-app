@@ -1,5 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { CreateAuditLogInput, IAuditRepository, IDebtRepository } from '@superapp/db';
+import type {
+  CreateAuditLogInput,
+  IAuditRepository,
+  ICashflowRepository,
+  IDebtRepository,
+} from '@superapp/db';
 import {
   ALL_SUPERAPP_TOOLS,
   createSuperAppMcpServer,
@@ -82,12 +87,83 @@ function createMockContext(overrides: Partial<McpExecutionContext> = {}): {
     getUpcomingObligations: vi.fn(async () => []),
   };
 
+  const cashflowRepo: ICashflowRepository = {
+    getSettings: vi.fn(async () => ({
+      user_id: 'owner-1',
+      payday_start_day: 25,
+      monthly_savings_target: 20000,
+      default_currency: 'THB',
+      auto_post_receipts: false,
+      auto_post_min_confidence: 0.9,
+      created_at: '2026-01-01T00:00:00Z',
+      updated_at: '2026-01-01T00:00:00Z',
+    })),
+    updateSettings: vi.fn(),
+    listAccounts: vi.fn(async () => []),
+    createAccount: vi.fn(),
+    updateAccount: vi.fn(),
+    deleteAccount: vi.fn(async (_userId, id) => ({ deletedId: id })),
+    listCategories: vi.fn(async () => []),
+    createCategory: vi.fn(),
+    updateCategory: vi.fn(),
+    deleteCategory: vi.fn(),
+    listBudgets: vi.fn(async () => []),
+    upsertBudget: vi.fn(),
+    deleteBudget: vi.fn(),
+    listTransactions: vi.fn(async () => []),
+    recordTransaction: vi.fn(),
+    deleteTransaction: vi.fn(async (_userId, txId) => ({
+      deletedTransactionId: txId,
+      account: null,
+      toAccount: null,
+      debt: null,
+    })),
+    getCycleSummary: vi.fn(async () => ({
+      currency: 'THB',
+      cycle: {
+        cycleKey: '2026-03',
+        label: 'Feb 25 – Mar 24, 2026',
+        startDate: '2026-02-25',
+        endDate: '2026-03-24',
+        paydayStartDay: 25,
+      },
+      totalLiquidCash: 120000,
+      totalOutstandingDebt: 184500,
+      netCashPosition: -64500,
+      cycleIncome: 75000,
+      cycleLiquidExpenses: 18000,
+      cycleCreditCardExpenses: 6000,
+      cycleTotalExpenses: 24000,
+      cycleDebtRepayments: 12000,
+      netLiquidCashFlow: 45000,
+      netSavings: 51000,
+      savingsRatePercent: 68,
+      monthlySavingsTarget: 20000,
+      savingsTargetProgressPercent: 255,
+      totalBudgetLimit: 30000,
+      totalBudgetedSpent: 24000,
+      pendingReceiptsCount: 3,
+      categoryBreakdown: [],
+      trend: [],
+    })),
+    findExistingReceiptHashes: vi.fn(async () => []),
+    findReceiptByProviderRef: vi.fn(async () => null),
+    createReceipt: vi.fn(),
+    listReceipts: vi.fn(async () => []),
+    getReceipt: vi.fn(async () => null),
+    updateReceiptDraft: vi.fn(),
+    approveReceipt: vi.fn(),
+    discardReceipt: vi.fn(),
+    deleteReceipt: vi.fn(),
+  };
+
   const ctx: McpExecutionContext = {
     userId: 'owner-1',
     authMethod: 'oauth',
     clientLabel: 'Gemini App',
     scopes: ['mcp:read', 'mcp:write'],
     debtRepo,
+    cashflowRepo,
     auditRepo,
     ...overrides,
   };
@@ -96,11 +172,30 @@ function createMockContext(overrides: Partial<McpExecutionContext> = {}): {
 }
 
 describe('Super App MCP Server & Tool Guardrails', () => {
-  it('registers all 14 Debt Tracker tools and initializes an McpServer', () => {
-    expect(ALL_SUPERAPP_TOOLS).toHaveLength(14);
+  it('registers all 27 Debt Tracker + Cash Flow tools and initializes an McpServer', () => {
+    expect(ALL_SUPERAPP_TOOLS).toHaveLength(27);
     const { ctx } = createMockContext();
     const server = createSuperAppMcpServer(ctx);
     expect(server).toBeDefined();
+  });
+
+  it('executes Cash Flow read tools and enforces confirm=true on destructive delete', async () => {
+    const { ctx, auditLogs } = createMockContext();
+    const res = await executeRegisteredTool('cashflow_get_summary', {}, ctx);
+    expect((res.summary as { totalLiquidCash: number }).totalLiquidCash).toBe(120000);
+    expect(auditLogs[0]?.status).toBe('success');
+
+    const txId = '33333333-3333-4333-8333-333333333333';
+    await expect(
+      executeRegisteredTool('cashflow_delete_transaction', { transaction_id: txId, confirm: false }, ctx),
+    ).rejects.toThrow(/Confirmation required/);
+
+    const delOk = await executeRegisteredTool(
+      'cashflow_delete_transaction',
+      { transaction_id: txId, confirm: true },
+      ctx,
+    );
+    expect(delOk.deletedTransactionId).toBe(txId);
   });
 
   it('executes read tools and records a success audit log', async () => {

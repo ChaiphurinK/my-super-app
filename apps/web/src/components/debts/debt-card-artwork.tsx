@@ -21,100 +21,100 @@ export const CARD_FINISH_PRESETS: Record<
   }
 > = {
   slate_navy: {
-    label: 'Slate Navy',
-    bgClass: 'bg-gradient-to-br from-[#00324B] via-[#0B4664] to-[#002235]',
+    label: 'Midnight Slate',
+    bgClass: 'bg-gradient-to-br from-[#0C2A42] via-[#134263] to-[#081B2C] border border-white/18',
     textClass: 'text-white',
     pillClass: 'bg-white/15 text-white/95',
     chipClass: 'border-white/35 bg-white/15',
-    swatchBg: '#00324B',
+    swatchBg: '#113A57',
   },
   cobalt: {
-    label: 'Royal Blue',
-    bgClass: 'bg-gradient-to-br from-[#1946A8] via-[#1E56C5] to-[#12317A]',
+    label: 'Deep Cobalt',
+    bgClass: 'bg-gradient-to-br from-[#183E8F] via-[#2154B8] to-[#10275E] border border-white/18',
     textClass: 'text-white',
     pillClass: 'bg-white/15 text-white/95',
     chipClass: 'border-white/35 bg-white/15',
     swatchBg: '#1D4ED8',
   },
   emerald: {
-    label: 'Emerald',
-    bgClass: 'bg-gradient-to-br from-[#0D5B3E] via-[#126F4C] to-[#083E29]',
+    label: 'Boreal Emerald',
+    bgClass: 'bg-gradient-to-br from-[#0B4C3B] via-[#116B53] to-[#073025] border border-white/18',
     textClass: 'text-white',
     pillClass: 'bg-white/15 text-white/95',
     chipClass: 'border-white/35 bg-white/15',
-    swatchBg: '#0F6B46',
+    swatchBg: '#0F6B50',
   },
   teal: {
-    label: 'Ocean Teal',
-    bgClass: 'bg-gradient-to-br from-[#0E6B6E] via-[#128185] to-[#084A4D]',
+    label: 'Glacier Teal',
+    bgClass: 'bg-gradient-to-br from-[#0C565E] via-[#137780] to-[#07373D] border border-white/18',
     textClass: 'text-white',
     pillClass: 'bg-white/15 text-white/95',
     chipClass: 'border-white/35 bg-white/15',
-    swatchBg: '#0D9488',
+    swatchBg: '#0D8A94',
   },
   obsidian: {
-    label: 'Obsidian',
-    bgClass: 'bg-gradient-to-br from-[#23262A] via-[#181B1E] to-[#0E1012] border border-white/15',
-    textClass: 'text-[#F1F3F5]',
+    label: 'Obsidian Mist',
+    bgClass: 'bg-gradient-to-br from-[#262E3B] via-[#181E28] to-[#0E1219] border border-white/18',
+    textClass: 'text-[#F2F5FA]',
     pillClass: 'bg-white/12 text-white/90',
     chipClass: 'border-white/30 bg-white/10',
-    swatchBg: '#121417',
+    swatchBg: '#1A202B',
   },
   titanium: {
     label: 'Brushed Titanium',
-    bgClass: 'bg-gradient-to-br from-[#5B6470] via-[#48505B] to-[#343B44]',
+    bgClass: 'bg-gradient-to-br from-[#525D6D] via-[#3E4754] to-[#2C333D] border border-white/18',
     textClass: 'text-white',
     pillClass: 'bg-white/15 text-white/95',
     chipClass: 'border-white/35 bg-white/15',
-    swatchBg: '#525B66',
+    swatchBg: '#4E5968',
   },
   silver: {
-    label: 'Pearl Silver',
-    bgClass: 'bg-gradient-to-br from-[#ECEFF3] via-[#DFE4EB] to-[#CFD6E0] border border-[#C1C7CE]',
-    textClass: 'text-[#1A1C1E]',
-    pillClass: 'bg-[#1A1C1E]/10 text-[#1A1C1E]',
-    chipClass: 'border-[#1A1C1E]/25 bg-[#1A1C1E]/8',
-    swatchBg: '#D8DEE6',
+    label: 'Pearl Frost',
+    bgClass: 'bg-gradient-to-br from-[#F2F5F8] via-[#E3E9F0] to-[#D0DAE5] border border-[#102132]/15',
+    textClass: 'text-[#102132]',
+    pillClass: 'bg-[#102132]/10 text-[#102132]',
+    chipClass: 'border-[#102132]/25 bg-[#102132]/8',
+    swatchBg: '#D8E0EA',
   },
   gold: {
-    label: 'Champagne Gold',
-    bgClass: 'bg-gradient-to-br from-[#B8923A] via-[#C9A34A] to-[#8E6C22]',
+    label: 'Champagne Dusk',
+    bgClass: 'bg-gradient-to-br from-[#AE8736] via-[#C69D48] to-[#7E5E1E] border border-white/20',
     textClass: 'text-white',
     pillClass: 'bg-white/18 text-white',
     chipClass: 'border-white/40 bg-white/18',
-    swatchBg: '#C49A3A',
+    swatchBg: '#C0963C',
   },
   amber: {
     label: 'Warm Bronze',
-    bgClass: 'bg-gradient-to-br from-[#6D491B] via-[#835823] to-[#4B310F]',
+    bgClass: 'bg-gradient-to-br from-[#6B471C] via-[#855A24] to-[#472E10] border border-white/18',
     textClass: 'text-white',
     pillClass: 'bg-white/15 text-white/95',
     chipClass: 'border-white/35 bg-white/15',
-    swatchBg: '#7D5725',
+    swatchBg: '#7F5624',
   },
   crimson: {
-    label: 'Crimson Red',
-    bgClass: 'bg-gradient-to-br from-[#981B22] via-[#B4232B] to-[#6E1117]',
+    label: 'Velvet Crimson',
+    bgClass: 'bg-gradient-to-br from-[#8B1E28] via-[#AD2733] to-[#5E1118] border border-white/18',
     textClass: 'text-white',
     pillClass: 'bg-white/15 text-white/95',
     chipClass: 'border-white/35 bg-white/15',
-    swatchBg: '#B91C1C',
+    swatchBg: '#A82430',
   },
   rose: {
-    label: 'Rose Berry',
-    bgClass: 'bg-gradient-to-br from-[#9E2A6B] via-[#B5377D] to-[#741C4E]',
+    label: 'Dusk Rose',
+    bgClass: 'bg-gradient-to-br from-[#8F1D4E] via-[#B32663] to-[#691237] border border-white/18',
     textClass: 'text-white',
     pillClass: 'bg-white/15 text-white/95',
     chipClass: 'border-white/35 bg-white/15',
-    swatchBg: '#BE185D',
+    swatchBg: '#B02561',
   },
   plum: {
-    label: 'Deep Plum',
-    bgClass: 'bg-gradient-to-br from-[#41284E] via-[#533463] to-[#2C1A36]',
+    label: 'Twilight Plum',
+    bgClass: 'bg-gradient-to-br from-[#452770] via-[#5A3491] to-[#2C184A] border border-white/18',
     textClass: 'text-white',
     pillClass: 'bg-white/15 text-white/95',
     chipClass: 'border-white/35 bg-white/15',
-    swatchBg: '#4A2D59',
+    swatchBg: '#502D82',
   },
 };
 
@@ -193,10 +193,10 @@ export function DebtCardArtwork({
             ? 'transform 90ms ease-out, box-shadow 200ms ease-out'
             : 'transform 360ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 260ms ease-out',
         }}
-        className={`relative overflow-hidden rounded-xl select-none flex flex-col justify-between ${
-          tilt.hovered ? 'shadow-lg' : 'shadow-sm'
+        className={`relative overflow-hidden rounded-2xl select-none flex flex-col justify-between ${
+          tilt.hovered ? 'shadow-xl' : 'shadow-md'
         } ${finish.bgClass} ${finish.textClass} ${
-          compact ? 'w-[176px] h-[108px] p-3' : 'w-[222px] h-[136px] p-3.5'
+          compact ? 'w-[178px] h-[110px] p-3.5' : 'w-[228px] h-[140px] p-4'
         }`}
       >
         {/* Dynamic interactive glare reflection */}
@@ -223,7 +223,7 @@ export function DebtCardArtwork({
         {/* Top Row: Name + Type Pill */}
         <div className="relative flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <div className="text-[12px] font-semibold leading-tight truncate">{name}</div>
+            <div className="font-heading text-[13px] font-semibold leading-tight truncate">{name}</div>
             <div className="text-[10px] opacity-75 truncate mt-0.5">{source}</div>
           </div>
           <span

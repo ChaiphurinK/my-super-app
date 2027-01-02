@@ -15,6 +15,8 @@
   ],
   "scripts": {
     "dev": "npm run dev --workspace=@superapp/web",
+    "dev:lan": "npm run dev --workspace=@superapp/web -- -H 0.0.0.0",
+    "mobile": "npm run start --workspace=@superapp/mobile",
     "build": "npm run build --workspace=@superapp/web",
     "start": "npm run start --workspace=@superapp/web",
     "lint": "npm run lint --workspace=@superapp/web",

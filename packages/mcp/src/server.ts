@@ -1,10 +1,12 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
+import { cashflowTools } from './tools/cashflow-tools';
 import { debtTools } from './tools/debt-tools';
 import type { McpExecutionContext, SuperAppToolDefinition } from './types';
 
 export const ALL_SUPERAPP_TOOLS: SuperAppToolDefinition<z.ZodRawShape>[] = [
   ...debtTools,
+  ...cashflowTools,
 ];
 
 function summarizeResult(result: Record<string, unknown>): Record<string, unknown> {
@@ -201,6 +203,52 @@ export function createSuperAppMcpServer(ctx: McpExecutionContext): McpServer {
             uri: 'superapp://debts/upcoming',
             mimeType: 'application/json',
             text: JSON.stringify({ count: obligations.length, obligations }, null, 2),
+          },
+        ],
+      };
+    },
+  );
+
+  server.resource(
+    'cashflow-cycle-summary',
+    'superapp://cashflow/summary',
+    {
+      mimeType: 'application/json',
+      description:
+        'Live Cash Flow pay-cycle summary: liquid cash, net cash position, income, spending, debt repayments, savings rate, and budget progress.',
+    },
+    async () => {
+      const summary = await ctx.cashflowRepo.getCycleSummary(ctx.userId);
+      return {
+        contents: [
+          {
+            uri: 'superapp://cashflow/summary',
+            mimeType: 'application/json',
+            text: JSON.stringify(summary, null, 2),
+          },
+        ],
+      };
+    },
+  );
+
+  server.resource(
+    'cashflow-receipt-inbox',
+    'superapp://cashflow/inbox',
+    {
+      mimeType: 'application/json',
+      description: 'Pending receipts and Thai bank e-slips awaiting review in the Cash Flow inbox.',
+    },
+    async () => {
+      const receipts = await ctx.cashflowRepo.listReceipts(ctx.userId, {
+        status: 'pending',
+        limit: 50,
+      });
+      return {
+        contents: [
+          {
+            uri: 'superapp://cashflow/inbox',
+            mimeType: 'application/json',
+            text: JSON.stringify({ count: receipts.length, receipts }, null, 2),
           },
         ],
       };

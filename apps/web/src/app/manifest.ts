@@ -2,13 +2,14 @@ import type { MetadataRoute } from 'next';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Owen's HQ — One-stop Super App",
+    name: "Owen's HQ · Personal Sanctuary",
     short_name: "Owen's HQ",
-    description: 'One-stop personal Super App with banking-grade Debt Tracker and Gemini MCP.',
-    start_url: '/debts',
+    description:
+      'A calm, atmospheric personal Super App for cash flow, receipt automation, debt clarity, and daily life.',
+    start_url: '/',
     display: 'standalone',
-    background_color: '#F9F9FC',
-    theme_color: '#030E2F',
+    background_color: '#070C17',
+    theme_color: '#070C17',
     orientation: 'portrait-primary',
     icons: [
       {

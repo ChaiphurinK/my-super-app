@@ -27,10 +27,10 @@ export const SUPERAPP_MODULES: readonly SuperAppModule[] = [
     id: 'cashflow',
     name: 'Cashflow',
     shortName: 'Cashflow',
-    description: 'Income, everyday expenses, and monthly savings targets.',
+    description: 'Accounts, income, everyday expenses, budgets, and receipt automation.',
     icon: 'wallet',
     basePath: '/cashflow',
-    status: 'coming_soon',
+    status: 'active',
     mcpToolPrefix: 'cashflow_',
   },
   {

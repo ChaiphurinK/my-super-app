@@ -29,6 +29,15 @@ out/
 next-env.d.ts
 **/next-env.d.ts
 
+# Expo & Native Mobile Builds
+.expo/
+**/.expo/
+apps/mobile/android/
+apps/mobile/ios/
+*.apk
+*.aab
+*.ipa
+
 # Supabase local CLI / temp files
 .supabase/
 supabase/.temp/

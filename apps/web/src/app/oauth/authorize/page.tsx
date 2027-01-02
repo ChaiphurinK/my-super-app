@@ -2,7 +2,8 @@
 
 import { Suspense, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { Check, Shield, X } from 'lucide-react';
+import { Check, Compass, Shield, X } from 'lucide-react';
+import { AtmosphericBackdrop } from '@/components/shell/atmospheric-backdrop';
 
 function AuthorizeContent() {
   const params = useSearchParams();
@@ -49,18 +50,16 @@ function AuthorizeContent() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[var(--bg-canvas)] px-4 py-12">
-      <div className="w-full max-w-[440px] rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8">
-        <div className="flex items-center gap-3 mb-5">
-          <img
-            src="/brand/logo.png"
-            alt="Owen's HQ"
-            width={40}
-            height={40}
-            className="h-10 w-10 rounded-xl shadow-xs ring-1 ring-black/10 dark:ring-white/15"
-          />
+    <div className="relative min-h-screen flex items-center justify-center px-4 py-12">
+      <AtmosphericBackdrop variant="immersive" />
+
+      <div className="atmosphere-glass-elevated animate-fade-up w-full max-w-[460px] rounded-3xl p-8">
+        <div className="flex items-center gap-3.5 mb-6">
+          <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-[var(--border-subtle)] bg-[var(--accent-soft)] text-[var(--accent)]">
+            <Compass className="h-5 w-5" />
+          </div>
           <div>
-            <h1 className="font-heading text-lg font-bold text-[var(--text-primary)]">
+            <h1 className="font-heading text-xl font-semibold text-[var(--text-primary)]">
               Connect External MCP App
             </h1>
             <p className="text-xs text-[var(--text-muted)]">
@@ -70,12 +69,12 @@ function AuthorizeContent() {
         </div>
 
         {error && (
-          <div className="mb-4 rounded-lg border border-[var(--danger)]/30 bg-[var(--danger-soft)] px-3.5 py-2.5 text-xs text-[var(--danger-soft-fg)]">
+          <div className="mb-4 rounded-2xl border border-[var(--danger)]/30 bg-[var(--danger-soft)] px-4 py-3 text-xs text-[var(--danger-soft-fg)]">
             {error}
           </div>
         )}
 
-        <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] p-4 mb-5 space-y-2.5 text-xs">
+        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] p-4 mb-5 space-y-2.5 text-xs">
           <div className="flex justify-between gap-2">
             <span className="text-[var(--text-muted)]">Client ID</span>
             <span className="font-mono-code text-[var(--text-primary)] truncate max-w-[240px]">
@@ -91,21 +90,23 @@ function AuthorizeContent() {
         </div>
 
         <div className="mb-6">
-          <p className="text-xs font-medium text-[var(--text-secondary)] mb-2">
+          <p className="text-xs font-medium text-[var(--text-secondary)] mb-2.5">
             Requested permissions:
           </p>
-          <ul className="space-y-2 text-xs text-[var(--text-primary)]">
+          <ul className="space-y-2.5 text-xs text-[var(--text-primary)]">
             {requestedScopes.includes('mcp:read') && (
-              <li className="flex items-center gap-2">
-                <Shield className="h-3.5 w-3.5 text-[var(--success)]" />
-                Read debt summaries, accounts, statements, and upcoming due dates
+              <li className="flex items-start gap-2.5">
+                <Shield className="h-4 w-4 shrink-0 text-[var(--success)] mt-0.5" />
+                <span>Read cash flow, debt summaries, accounts, receipts, and upcoming dues</span>
               </li>
             )}
             {requestedScopes.includes('mcp:write') && (
-              <li className="flex items-center gap-2">
-                <Shield className="h-3.5 w-3.5 text-[var(--warning)]" />
-                Create accounts, log payments/charges, close statements, and convert installments
-                (all logged in Audit Log)
+              <li className="flex items-start gap-2.5">
+                <Shield className="h-4 w-4 shrink-0 text-[var(--warning)] mt-0.5" />
+                <span>
+                  Create accounts, log transactions, approve receipts, and manage debts (all logged
+                  in Audit Log)
+                </span>
               </li>
             )}
           </ul>
@@ -116,7 +117,7 @@ function AuthorizeContent() {
             type="button"
             disabled={submitting}
             onClick={() => handleDecision('deny')}
-            className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg border border-[var(--border-strong)] px-4 py-2.5 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-surface-subtle)] transition-colors cursor-pointer disabled:opacity-50"
+            className="pressable flex-1 inline-flex items-center justify-center gap-1.5 rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface-subtle)] px-4 py-3 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-surface-muted)] cursor-pointer disabled:opacity-50"
           >
             <X className="h-4 w-4" />
             Deny
@@ -125,10 +126,10 @@ function AuthorizeContent() {
             type="button"
             disabled={submitting || !clientId || !redirectUri || !codeChallenge}
             onClick={() => handleDecision('approve')}
-            className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg bg-[var(--accent)] px-4 py-2.5 text-sm font-medium text-[var(--accent-fg)] hover:bg-[var(--accent-hover)] transition-colors cursor-pointer disabled:opacity-50"
+            className="atmosphere-btn-primary flex-1 inline-flex items-center justify-center gap-1.5 rounded-2xl px-4 py-3 text-sm font-semibold cursor-pointer disabled:opacity-50"
           >
             <Check className="h-4 w-4" />
-            {submitting ? 'Authorizing…' : 'Allow Access'}
+            {submitting ? 'Authorizing...' : 'Allow Access'}
           </button>
         </div>
       </div>
@@ -141,7 +142,7 @@ export default function OAuthAuthorizePage() {
     <Suspense
       fallback={
         <div className="min-h-screen flex items-center justify-center bg-[var(--bg-canvas)] text-sm text-[var(--text-muted)]">
-          Loading authorization request…
+          Loading authorization request...
         </div>
       }
     >

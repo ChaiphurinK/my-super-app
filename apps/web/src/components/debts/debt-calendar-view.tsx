@@ -95,38 +95,41 @@ export function DebtCalendarView({ debts, obligations }: DebtCalendarViewProps) 
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div className="animate-fade-up flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
         <div>
           <Link
             href="/debts"
-            className="inline-flex items-center gap-1 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] mb-1"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] mb-1.5 transition-colors"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             Back to Debt Tracker
           </Link>
-          <h1 className="font-heading text-2xl font-bold tracking-tight text-[var(--text-primary)]">
-            Billing &amp; Due-Date Calendar
+          <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--accent)] mb-1">
+            Horizon
+          </div>
+          <h1 className="font-heading text-3xl font-semibold tracking-tight text-[var(--text-primary)]">
+            Due-Date Calendar
           </h1>
-          <p className="text-xs sm:text-sm text-[var(--text-muted)]">
+          <p className="text-xs sm:text-sm text-[var(--text-muted)] mt-1">
             Statement closing dates, payment due dates, and monthly minimum schedule
           </p>
         </div>
 
-        <div className="flex items-center gap-2 self-start">
+        <div className="atmosphere-glass inline-flex items-center gap-1 rounded-full px-2 py-1 self-start">
           <button
             type="button"
             onClick={prevMonth}
-            className="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] p-2 hover:bg-[var(--bg-surface-subtle)] cursor-pointer"
+            className="rounded-full p-2 hover:bg-[var(--bg-surface-subtle)] cursor-pointer transition-colors"
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
-          <span className="min-w-[140px] text-center font-heading text-sm font-bold">
+          <span className="min-w-[140px] text-center font-heading text-sm font-semibold">
             {monthLabel}
           </span>
           <button
             type="button"
             onClick={nextMonth}
-            className="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] p-2 hover:bg-[var(--bg-surface-subtle)] cursor-pointer"
+            className="rounded-full p-2 hover:bg-[var(--bg-surface-subtle)] cursor-pointer transition-colors"
           >
             <ChevronRight className="h-4 w-4" />
           </button>
@@ -135,7 +138,7 @@ export function DebtCalendarView({ debts, obligations }: DebtCalendarViewProps) 
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* Main Monthly Grid */}
-        <div className="lg:col-span-8 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-5">
+        <div className="lg:col-span-8 atmosphere-glass animate-fade-up rounded-3xl p-5 sm:p-6">
           <div className="flex items-center gap-4 text-xs text-[var(--text-muted)] mb-4">
             <span className="inline-flex items-center gap-1.5">
               <span className="h-2.5 w-2.5 rounded-full bg-[var(--warning)]" />

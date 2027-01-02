@@ -1,5 +1,5 @@
 import type { z } from 'zod';
-import type { IAuditRepository, IDebtRepository } from '@superapp/db';
+import type { IAuditRepository, ICashflowRepository, IDebtRepository } from '@superapp/db';
 
 export interface McpExecutionContext {
   userId: string;
@@ -7,6 +7,7 @@ export interface McpExecutionContext {
   clientLabel: string;
   scopes: string[];
   debtRepo: IDebtRepository;
+  cashflowRepo: ICashflowRepository;
   auditRepo: IAuditRepository;
 }
 

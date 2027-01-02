@@ -3,90 +3,115 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ==========================================================================
-   Stitch DESIGN.md Token System — Light-First Minimalist + Dark Mode Parity
+   Owen's HQ "Atmosphere" Token System — Morning Mist (Light) & Midnight Sanctuary (Dark)
+   Matches apps/mobile/src/theme/tokens.ts 1:1
    ========================================================================== */
 :root {
-  --font-mulish: 'Mulish';
-  --font-instrument-sans: 'Instrument Sans';
-  --font-spline-mono: 'Spline Sans Mono';
+  --font-serif: 'Lora', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --bg-canvas: #F9F9FC;
-  --bg-surface: #FFFFFF;
-  --bg-surface-subtle: #F3F3F6;
-  --bg-surface-muted: #EEEEF0;
+  --bg-canvas: #EEF3F8;
+  --sky-start: #E4EEF8;
+  --sky-mid: #F4F1EC;
+  --sky-end: #E9F0F6;
+  --aurora-primary: rgba(152, 199, 232, 0.42);
+  --aurora-secondary: rgba(181, 225, 214, 0.36);
+  --aurora-warm: rgba(243, 212, 176, 0.34);
 
-  --text-primary: #1A1C1E;
-  --text-secondary: #41474D;
-  --text-muted: #72787E;
+  --bg-surface: rgba(255, 255, 255, 0.78);
+  --bg-surface-elevated: rgba(255, 255, 255, 0.94);
+  --bg-surface-subtle: rgba(18, 52, 77, 0.055);
+  --bg-surface-muted: rgba(18, 52, 77, 0.10);
+  --bg-input: rgba(255, 255, 255, 0.88);
+  --glass-rim-top: rgba(255, 255, 255, 0.96);
+  --glass-shadow: 0 12px 32px -12px rgba(15, 33, 51, 0.10), 0 2px 6px -1px rgba(15, 33, 51, 0.04);
 
-  --border-subtle: #E2E6EC;
-  --border-strong: #C1C7CE;
+  --text-primary: #0F2133;
+  --text-secondary: #3E556B;
+  --text-muted: #6D8196;
 
-  --accent: #00324B;
-  --accent-hover: #004566;
-  --accent-fg: #FFFFFF;
-  --accent-soft: #D4E4F4;
-  --accent-soft-fg: #001E2F;
+  --border-subtle: rgba(18, 52, 77, 0.10);
+  --border-strong: rgba(18, 52, 77, 0.20);
 
-  --hold: #7D5725;
-  --hold-soft: #FFEEDE;
-  --hold-soft-fg: #472A00;
+  --accent: #143A56;
+  --accent-hover: #1C4F75;
+  --accent-fg: #F7FBFF;
+  --accent-glow: rgba(20, 58, 86, 0.18);
+  --accent-soft: rgba(20, 58, 86, 0.09);
+  --accent-soft-fg: #103149;
 
-  --success: #0F6B46;
-  --success-soft: #DCF5E8;
-  --success-soft-fg: #08452C;
+  --hold: #9B6A26;
+  --hold-soft: rgba(155, 106, 38, 0.12);
+  --hold-soft-fg: #694411;
 
-  --warning: #8A5300;
-  --warning-soft: #FEF0D7;
-  --warning-soft-fg: #5C3500;
+  --success: #0E7B5B;
+  --success-soft: rgba(14, 123, 91, 0.11);
+  --success-soft-fg: #074F3A;
 
-  --danger: #BA1A1A;
-  --danger-soft: #FFDAD6;
-  --danger-soft-fg: #93000A;
+  --warning: #9F6208;
+  --warning-soft: rgba(159, 98, 8, 0.12);
+  --warning-soft-fg: #663E03;
 
-  --info: #23323D;
-  --info-soft: #E5F2FF;
-  --info-soft-fg: #1B4965;
+  --danger: #BE3A3A;
+  --danger-soft: rgba(190, 58, 58, 0.11);
+  --danger-soft-fg: #821E1E;
+
+  --info: #1C5882;
+  --info-soft: rgba(28, 88, 130, 0.11);
+  --info-soft-fg: #133F5E;
 }
 
 .dark {
-  --bg-canvas: #111416;
-  --bg-surface: #1A1C1E;
-  --bg-surface-subtle: #202326;
-  --bg-surface-muted: #282A2C;
+  --bg-canvas: #070C17;
+  --sky-start: #060A14;
+  --sky-mid: #0D192E;
+  --sky-end: #081120;
+  --aurora-primary: rgba(36, 100, 153, 0.34);
+  --aurora-secondary: rgba(27, 123, 116, 0.26);
+  --aurora-warm: rgba(140, 107, 66, 0.22);
 
-  --text-primary: #E2E2E5;
-  --text-secondary: #C1C7CE;
-  --text-muted: #8B9198;
+  --bg-surface: rgba(17, 28, 48, 0.64);
+  --bg-surface-elevated: rgba(22, 36, 61, 0.90);
+  --bg-surface-subtle: rgba(148, 184, 224, 0.08);
+  --bg-surface-muted: rgba(148, 184, 224, 0.15);
+  --bg-input: rgba(9, 17, 32, 0.72);
+  --glass-rim-top: rgba(210, 232, 255, 0.18);
+  --glass-shadow: 0 18px 44px -16px rgba(2, 6, 16, 0.62), inset 0 1px 0 0 rgba(210, 232, 255, 0.10);
 
-  --border-subtle: #2A2F35;
-  --border-strong: #394048;
+  --text-primary: #F1F5FB;
+  --text-secondary: #B3C2D6;
+  --text-muted: #7B8FA9;
 
-  --accent: #A1CCED;
-  --accent-hover: #B8DAf4;
-  --accent-fg: #00344E;
-  --accent-soft: #1B4965;
-  --accent-soft-fg: #E5F2FF;
+  --border-subtle: rgba(168, 202, 238, 0.12);
+  --border-strong: rgba(168, 202, 238, 0.24);
 
-  --hold: #F0BD81;
-  --hold-soft: #603E0D;
-  --hold-soft-fg: #FFEEDE;
+  --accent: #8FD3FE;
+  --accent-hover: #ACE0FF;
+  --accent-fg: #051B2C;
+  --accent-glow: rgba(143, 211, 254, 0.28);
+  --accent-soft: rgba(143, 211, 254, 0.14);
+  --accent-soft-fg: #CBEAFF;
 
-  --success: #6CD9A3;
-  --success-soft: #0B4D31;
-  --success-soft-fg: #DCF5E8;
+  --hold: #E8C284;
+  --hold-soft: rgba(232, 194, 132, 0.15);
+  --hold-soft-fg: #F7DFB3;
 
-  --warning: #F5B85C;
-  --warning-soft: #5C3700;
-  --warning-soft-fg: #FEF0D7;
+  --success: #5EE6B8;
+  --success-soft: rgba(94, 230, 184, 0.14);
+  --success-soft-fg: #B2F7DF;
 
-  --danger: #FFB4AB;
-  --danger-soft: #690005;
-  --danger-soft-fg: #FFDAD6;
+  --warning: #F3C46E;
+  --warning-soft: rgba(243, 196, 110, 0.15);
+  --warning-soft-fg: #FCE2AF;
 
-  --info: #B9C8D7;
-  --info-soft: #2B3A46;
-  --info-soft-fg: #D4E4F4;
+  --danger: #F58989;
+  --danger-soft: rgba(245, 137, 137, 0.15);
+  --danger-soft-fg: #FCCACA;
+
+  --info: #93C5FD;
+  --info-soft: rgba(147, 197, 253, 0.14);
+  --info-soft-fg: #DBEAFE;
 }
 
 @layer base {
@@ -94,19 +119,42 @@
   body {
     background-color: var(--bg-canvas);
     color: var(--text-primary);
-    font-family: var(--font-instrument-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
+    font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   h1,
   h2,
   h3,
   .font-heading {
-    font-family: var(--font-mulish), var(--font-instrument-sans), ui-sans-serif, system-ui, sans-serif;
+    font-family: var(--font-serif);
+    letter-spacing: -0.02em;
   }
 
   .font-mono-code {
-    font-family: var(--font-spline-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-family: var(--font-mono);
+  }
+
+  /* Soft atmospheric focus ring on inputs & selects */
+  input,
+  select,
+  textarea {
+    transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+  }
+
+  input:focus,
+  select:focus,
+  textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+
+  /* Keep native select dropdowns legible in dark mode */
+  .dark select option {
+    background-color: #0E182B;
+    color: #F1F5FB;
   }
 }
 
@@ -115,12 +163,109 @@
 }
 
 /* ==========================================================================
-   Refined Banking Micro-Animations (Calm, Tactile, Accessible)
+   Atmospheric Frosted Glass Surfaces & Elevation
    ========================================================================== */
+.atmosphere-glass {
+  background-color: var(--bg-surface);
+  backdrop-filter: blur(20px) saturate(135%);
+  -webkit-backdrop-filter: blur(20px) saturate(135%);
+  border: 1px solid var(--border-subtle);
+  border-top-color: var(--glass-rim-top);
+  box-shadow: var(--glass-shadow);
+}
+
+.atmosphere-glass-elevated {
+  background-color: var(--bg-surface-elevated);
+  backdrop-filter: blur(26px) saturate(145%);
+  -webkit-backdrop-filter: blur(26px) saturate(145%);
+  border: 1px solid var(--border-subtle);
+  border-top-color: var(--glass-rim-top);
+  box-shadow: var(--glass-shadow);
+}
+
+/* Automatically infuse existing bg-[var(--bg-surface)] cards & modals with frosted Atmosphere depth */
+[class*="bg-[var(--bg-surface)]"] {
+  backdrop-filter: blur(18px) saturate(130%);
+  -webkit-backdrop-filter: blur(18px) saturate(130%);
+  box-shadow: var(--glass-shadow);
+}
+
+[class*="border-[var(--border-subtle)]"][class*="bg-[var(--bg-surface)]"] {
+  border-top-color: var(--glass-rim-top);
+}
+
+.atmosphere-btn-primary {
+  background-color: var(--accent);
+  color: var(--accent-fg);
+  border: 1px solid transparent;
+  border-top-color: rgba(255, 255, 255, 0.28);
+  box-shadow: 0 8px 22px -8px var(--accent-glow);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease, box-shadow 200ms ease;
+}
+
+.atmosphere-btn-primary:hover {
+  background-color: var(--accent-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 12px 28px -8px var(--accent-glow);
+}
+
+.atmosphere-btn-primary:active {
+  transform: scale(0.975);
+}
+
+/* ==========================================================================
+   Atmosphere Living Motion & Micro-Interactions
+   ========================================================================== */
+@keyframes aurora-drift-a {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.72;
+  }
+  50% {
+    transform: translate3d(28px, 22px, 0) scale(1.09);
+    opacity: 1;
+  }
+}
+
+@keyframes aurora-drift-b {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1.04);
+    opacity: 0.65;
+  }
+  50% {
+    transform: translate3d(-32px, -18px, 0) scale(0.94);
+    opacity: 0.95;
+  }
+}
+
+@keyframes halo-breathe {
+  0%,
+  100% {
+    transform: scale(0.94);
+    opacity: 0.36;
+  }
+  50% {
+    transform: scale(1.16);
+    opacity: 0.12;
+  }
+}
+
+@keyframes star-twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+
 @keyframes fade-up-in {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(12px);
   }
   to {
     opacity: 1;
@@ -131,7 +276,7 @@
 @keyframes panel-switch-in {
   from {
     opacity: 0;
-    transform: translateY(6px) scale(0.992);
+    transform: translateY(8px) scale(0.992);
   }
   to {
     opacity: 1;
@@ -142,7 +287,7 @@
 @keyframes modal-pop-in {
   from {
     opacity: 0;
-    transform: translateY(12px) scale(0.97);
+    transform: translateY(14px) scale(0.97);
   }
   to {
     opacity: 1;
@@ -161,57 +306,87 @@
 
 @keyframes pulse-ring {
   0% {
-    box-shadow: 0 0 0 0 rgba(15, 107, 70, 0.45);
+    box-shadow: 0 0 0 0 rgba(94, 230, 184, 0.5);
   }
   70% {
-    box-shadow: 0 0 0 6px rgba(15, 107, 70, 0);
+    box-shadow: 0 0 0 7px rgba(94, 230, 184, 0);
   }
   100% {
-    box-shadow: 0 0 0 0 rgba(15, 107, 70, 0);
+    box-shadow: 0 0 0 0 rgba(94, 230, 184, 0);
   }
+}
+
+.animate-aurora-a {
+  animation: aurora-drift-a 16s ease-in-out infinite;
+}
+
+.animate-aurora-b {
+  animation: aurora-drift-b 21s ease-in-out infinite;
+}
+
+.animate-halo-breathe {
+  animation: halo-breathe 6.5s ease-in-out infinite;
+}
+
+.animate-halo-breathe-slow {
+  animation: halo-breathe 8.5s ease-in-out infinite reverse;
+}
+
+.animate-star-twinkle {
+  animation: star-twinkle 5.5s ease-in-out infinite;
 }
 
 .animate-fade-up {
-  animation: fade-up-in 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: fade-up-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-panel-in {
-  animation: panel-switch-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: panel-switch-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-modal-in {
-  animation: modal-pop-in 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: modal-pop-in 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .animate-backdrop-in {
-  animation: backdrop-fade-in 180ms ease-out both;
+  animation: backdrop-fade-in 200ms ease-out both;
 }
 
 .animate-live-dot {
-  animation: pulse-ring 2.4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  animation: pulse-ring 2.6s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 
 .stagger-1 {
-  animation-delay: 30ms;
+  animation-delay: 45ms;
 }
 .stagger-2 {
-  animation-delay: 75ms;
+  animation-delay: 95ms;
 }
 .stagger-3 {
-  animation-delay: 120ms;
+  animation-delay: 145ms;
 }
 .stagger-4 {
-  animation-delay: 165ms;
+  animation-delay: 195ms;
 }
 
 .pressable {
-  transition: transform 120ms ease-out, background-color 150ms ease-out, border-color 150ms ease-out, box-shadow 180ms ease-out;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease, border-color 180ms ease, box-shadow 220ms ease;
 }
+
+.pressable:hover {
+  transform: translateY(-1px);
+}
+
 .pressable:active {
-  transform: scale(0.985);
+  transform: scale(0.98);
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .animate-aurora-a,
+  .animate-aurora-b,
+  .animate-halo-breathe,
+  .animate-halo-breathe-slow,
+  .animate-star-twinkle,
   .animate-fade-up,
   .animate-panel-in,
   .animate-modal-in,
@@ -219,7 +394,10 @@
   .animate-live-dot {
     animation: none !important;
   }
-  .pressable:active {
+  .pressable:hover,
+  .pressable:active,
+  .atmosphere-btn-primary:hover,
+  .atmosphere-btn-primary:active {
     transform: none !important;
   }
 }

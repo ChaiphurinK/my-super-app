@@ -63,18 +63,21 @@ export function PayoffPlannerView({ debts }: PayoffPlannerViewProps) {
 
   return (
     <div className="space-y-5">
-      <div>
+      <div className="animate-fade-up">
         <Link
           href="/debts"
-          className="inline-flex items-center gap-1 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] mb-1"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] mb-1.5 transition-colors"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Back to Debt Tracker
         </Link>
-        <h1 className="font-heading text-2xl font-bold tracking-tight text-[var(--text-primary)]">
-          Payoff Strategy Simulator
+        <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--accent)] mb-1">
+          Strategy
+        </div>
+        <h1 className="font-heading text-3xl font-semibold tracking-tight text-[var(--text-primary)]">
+          Payoff Planner
         </h1>
-        <p className="text-xs sm:text-sm text-[var(--text-muted)]">
+        <p className="text-xs sm:text-sm text-[var(--text-muted)] mt-1">
           Compare Avalanche (highest APR first) vs. Snowball (smallest balance first)
         </p>
       </div>
@@ -86,7 +89,7 @@ export function PayoffPlannerView({ debts }: PayoffPlannerViewProps) {
       ) : (
         <>
           {/* Monthly Budget Control */}
-          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+          <div className="atmosphere-glass animate-fade-up rounded-3xl p-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <div className="text-xs font-medium text-[var(--text-muted)]">
@@ -132,19 +135,19 @@ export function PayoffPlannerView({ debts }: PayoffPlannerViewProps) {
               return (
                 <div
                   key={sim.strategy}
-                  className={`rounded-xl border p-5 bg-[var(--bg-surface)] ${
-                    isRec ? 'border-[var(--accent)] ring-1 ring-[var(--accent)]/20' : 'border-[var(--border-subtle)]'
+                  className={`atmosphere-glass animate-fade-up stagger-1 rounded-3xl p-6 ${
+                    isRec ? 'ring-1 ring-[var(--accent)]/40' : ''
                   }`}
                 >
                   <div className="flex items-center justify-between mb-3">
                     <div>
-                      <h2 className="font-heading text-base font-bold capitalize text-[var(--text-primary)]">
+                      <h2 className="font-heading text-lg font-semibold capitalize text-[var(--text-primary)]">
                         {sim.strategy} Method
                       </h2>
                       <p className="text-xs text-[var(--text-muted)]">
                         {sim.strategy === 'avalanche'
-                          ? 'Highest APR first — minimizes total interest'
-                          : 'Smallest balance first — builds quick wins'}
+                          ? 'Highest APR first, minimizing total interest'
+                          : 'Smallest balance first for early momentum'}
                       </p>
                     </div>
                     {isRec && (
@@ -184,21 +187,23 @@ export function PayoffPlannerView({ debts }: PayoffPlannerViewProps) {
           </div>
 
           {/* Projection Chart */}
-          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
-            <h3 className="font-heading text-sm font-bold text-[var(--text-primary)] mb-4">
+          <div className="atmosphere-glass animate-fade-up stagger-2 rounded-3xl p-6">
+            <h3 className="font-heading text-base font-semibold text-[var(--text-primary)] mb-4">
               Projected Remaining Balance Over Time
             </h3>
             <div className="h-[280px] w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={chartData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border-subtle)" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border-subtle)" vertical={false} />
                   <XAxis
                     dataKey="month"
                     tick={{ fontSize: 11, fill: 'var(--text-muted)' }}
+                    axisLine={false}
                     tickLine={false}
                   />
                   <YAxis
                     tick={{ fontSize: 11, fill: 'var(--text-muted)' }}
+                    axisLine={false}
                     tickLine={false}
                     tickFormatter={(v) => `${Math.round(Number(v) / 1000)}k`}
                   />
@@ -207,10 +212,11 @@ export function PayoffPlannerView({ debts }: PayoffPlannerViewProps) {
                       formatCurrency(Number(value ?? 0), currency, { decimals: 0 })
                     }
                     contentStyle={{
-                      backgroundColor: 'var(--bg-surface)',
-                      borderColor: 'var(--border-strong)',
-                      borderRadius: '8px',
+                      backgroundColor: 'var(--bg-surface-elevated)',
+                      borderColor: 'var(--border-subtle)',
+                      borderRadius: '16px',
                       fontSize: '12px',
+                      color: 'var(--text-primary)',
                     }}
                   />
                   <Area

@@ -47,11 +47,11 @@ export function ConfirmDialog({
       onClick={() => {
         if (!loading) onCancel();
       }}
-      className="animate-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[2px]"
+      className="animate-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-[#04070E]/65 p-4 backdrop-blur-md"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="animate-modal-in w-full max-w-[420px] rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-2xl"
+        className="atmosphere-glass-elevated animate-modal-in w-full max-w-[430px] rounded-3xl p-6"
       >
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-start gap-3">
@@ -93,7 +93,7 @@ export function ConfirmDialog({
             type="button"
             disabled={loading}
             onClick={onCancel}
-            className="pressable rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-2 text-xs sm:text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-surface-subtle)] disabled:opacity-50 cursor-pointer"
+            className="pressable rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface-subtle)] px-4 py-2.5 text-xs sm:text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-surface-muted)] disabled:opacity-50 cursor-pointer"
           >
             {cancelLabel}
           </button>
@@ -101,13 +101,13 @@ export function ConfirmDialog({
             type="button"
             disabled={loading}
             onClick={onConfirm}
-            className={`pressable rounded-lg px-4 py-2 text-xs sm:text-sm font-medium transition-colors disabled:opacity-50 cursor-pointer ${
+            className={`pressable rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-semibold transition-colors disabled:opacity-50 cursor-pointer ${
               tone === 'danger'
-                ? 'bg-[#BA1A1A] text-white hover:bg-[#9E1515]'
-                : 'bg-[var(--accent)] text-[var(--accent-fg)] hover:bg-[var(--accent-hover)]'
+                ? 'bg-[var(--danger)] text-white dark:text-[#051B2C] hover:opacity-90'
+                : 'atmosphere-btn-primary'
             }`}
           >
-            {loading ? 'Processing…' : confirmLabel}
+            {loading ? 'Processing...' : confirmLabel}
           </button>
         </div>
       </div>

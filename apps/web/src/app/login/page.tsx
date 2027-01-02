@@ -1,18 +1,28 @@
 'use client';
 
-import { Suspense, useState } from 'react';
+import { Suspense, useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Lock, Mail, ShieldCheck } from 'lucide-react';
+import { Compass, KeyRound, Lock, Mail, ShieldCheck } from 'lucide-react';
+import { AtmosphericBackdrop } from '@/components/shell/atmospheric-backdrop';
 import { createBrowserSupabaseClient } from '@/lib/supabase/client';
+
+function getTimeGreeting() {
+  const hour = new Date().getHours();
+  if (hour >= 5 && hour < 12) return 'Good morning';
+  if (hour >= 12 && hour < 17) return 'Good afternoon';
+  if (hour >= 17 && hour < 22) return 'Good evening';
+  return 'Late night';
+}
 
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const nextPath = searchParams.get('next') || '/debts';
+  const nextPath = searchParams.get('next') || '/';
   const urlError = searchParams.get('error');
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showEmailForm, setShowEmailForm] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(() => {
     if (urlError === 'not_allowed') {
@@ -26,6 +36,8 @@ function LoginForm() {
     }
     return null;
   });
+
+  const greeting = useMemo(() => getTimeGreeting(), []);
 
   async function handleEmailSignIn(e: React.FormEvent) {
     e.preventDefault();
@@ -41,7 +53,7 @@ function LoginForm() {
         setErrorMsg(error.message);
         return;
       }
-      router.push(nextPath.startsWith('/') ? nextPath : '/debts');
+      router.push(nextPath.startsWith('/') ? nextPath : '/');
       router.refresh();
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Unable to sign in');
@@ -56,7 +68,7 @@ function LoginForm() {
     try {
       const supabase = createBrowserSupabaseClient();
       const redirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(
-        nextPath.startsWith('/') ? nextPath : '/debts',
+        nextPath.startsWith('/') ? nextPath : '/',
       )}`;
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
@@ -73,111 +85,123 @@ function LoginForm() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[var(--bg-canvas)] px-4 py-12">
-      <div className="w-full max-w-[400px] rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8">
-        <div className="flex items-center gap-3 mb-6">
-          <img
-            src="/brand/logo.png"
-            alt="Owen's HQ"
-            width={42}
-            height={42}
-            className="h-[42px] w-[42px] rounded-xl shadow-xs ring-1 ring-black/10 dark:ring-white/15"
-          />
-          <div>
-            <h1 className="font-heading text-xl font-bold tracking-tight text-[var(--text-primary)]">
-              Owen&apos;s HQ
-            </h1>
-            <p className="text-xs text-[var(--text-muted)]">One-stop Super App · Private Access</p>
-          </div>
-        </div>
+    <div className="relative min-h-screen flex flex-col items-center justify-center px-4 py-12">
+      <AtmosphericBackdrop variant="immersive" />
 
-        {errorMsg && (
-          <div className="mb-5 rounded-lg border border-[var(--danger)]/30 bg-[var(--danger-soft)] px-3.5 py-2.5 text-xs text-[var(--danger-soft-fg)]">
-            {errorMsg}
-          </div>
-        )}
+      <div className="w-full max-w-[420px] flex flex-col items-center">
+        {/* Serene Sanctuary Crest & Breathing Concentric Halo */}
+        <div className="animate-fade-up flex flex-col items-center text-center mb-8">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--accent)] mb-4">
+            {greeting}
+          </span>
 
-        <button
-          type="button"
-          onClick={handleGoogleSignIn}
-          disabled={loading}
-          className="w-full flex items-center justify-center gap-2.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-2.5 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-surface-subtle)] transition-colors disabled:opacity-50 cursor-pointer"
-        >
-          <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
-            <path
-              fill="#4285F4"
-              d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"
+          <div className="relative flex h-28 w-28 items-center justify-center mb-5">
+            <span
+              aria-hidden="true"
+              className="animate-halo-breathe absolute inset-0 rounded-full border border-[var(--accent)]/40 bg-[var(--accent-soft)]"
             />
-            <path
-              fill="#34A853"
-              d="M12.255 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96h-3.98v3.09C3.515 21.3 7.565 24 12.255 24z"
+            <span
+              aria-hidden="true"
+              className="animate-halo-breathe-slow absolute inset-2.5 rounded-full border border-[var(--accent)]/30"
             />
-            <path
-              fill="#FBBC05"
-              d="M5.525 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62h-3.98a11.86 11.86 0 000 10.76l3.98-3.09z"
-            />
-            <path
-              fill="#EA4335"
-              d="M12.255 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C18.205 1.19 15.495 0 12.255 0c-4.69 0-8.74 2.7-10.71 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"
-            />
-          </svg>
-          Continue with Google
-        </button>
-
-        <div className="my-5 flex items-center gap-3">
-          <div className="h-px flex-1 bg-[var(--border-subtle)]" />
-          <span className="text-xs text-[var(--text-muted)]">or sign in with email</span>
-          <div className="h-px flex-1 bg-[var(--border-subtle)]" />
-        </div>
-
-        <form onSubmit={handleEmailSignIn} className="space-y-4">
-          <div>
-            <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1.5">
-              Email
-            </label>
-            <div className="relative">
-              <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
-                className="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] pl-9 pr-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
-              />
+            <div className="atmosphere-glass-elevated relative flex h-20 w-20 items-center justify-center rounded-full text-[var(--accent)]">
+              <Compass className="h-9 w-9" strokeWidth={1.5} />
             </div>
           </div>
 
-          <div>
-            <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1.5">
-              Password
-            </label>
-            <div className="relative">
-              <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
-              <input
-                type="password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                className="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] pl-9 pr-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
-              />
+          <h1 className="font-heading text-3xl font-semibold tracking-tight text-[var(--text-primary)]">
+            Owen&apos;s HQ
+          </h1>
+          <p className="mt-2 max-w-[300px] text-sm leading-relaxed text-[var(--text-secondary)]">
+            Your quiet personal sanctuary for clarity, rhythm, and daily life.
+          </p>
+        </div>
+
+        {/* Frosted Twilight Glass Auth Card */}
+        <div className="atmosphere-glass-elevated animate-fade-up stagger-2 w-full rounded-3xl p-7">
+          {errorMsg && (
+            <div className="mb-5 rounded-2xl border border-[var(--danger)]/30 bg-[var(--danger-soft)] px-4 py-3 text-xs font-medium text-[var(--danger-soft-fg)]">
+              {errorMsg}
             </div>
-          </div>
+          )}
 
           <button
-            type="submit"
+            type="button"
+            onClick={handleGoogleSignIn}
             disabled={loading}
-            className="w-full rounded-lg bg-[var(--accent)] px-4 py-2.5 text-sm font-medium text-[var(--accent-fg)] hover:bg-[var(--accent-hover)] transition-colors disabled:opacity-50 cursor-pointer"
+            className="atmosphere-btn-primary w-full flex items-center justify-center gap-2.5 rounded-2xl px-4 py-3.5 text-sm font-semibold disabled:opacity-50 cursor-pointer"
           >
-            {loading ? 'Signing in…' : 'Sign in'}
+            <ShieldCheck className="h-4 w-4" />
+            {loading ? 'Entering Sanctuary...' : 'Continue with Google'}
           </button>
-        </form>
 
-        <div className="mt-6 flex items-center gap-2 rounded-lg bg-[var(--bg-surface-subtle)] px-3 py-2 text-xs text-[var(--text-muted)]">
-          <ShieldCheck className="h-4 w-4 shrink-0 text-[var(--success)]" />
-          <span>Protected by Supabase Auth, RLS, and owner email allowlist.</span>
+          {!showEmailForm ? (
+            <button
+              type="button"
+              onClick={() => setShowEmailForm(true)}
+              className="mt-3 w-full flex items-center justify-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-surface-subtle)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+            >
+              <KeyRound className="h-3.5 w-3.5" />
+              Sign in with email and password
+            </button>
+          ) : (
+            <form onSubmit={handleEmailSignIn} className="mt-5 space-y-4 animate-panel-in">
+              <div className="flex items-center gap-3">
+                <div className="h-px flex-1 bg-[var(--border-subtle)]" />
+                <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
+                  Email Access
+                </span>
+                <div className="h-px flex-1 bg-[var(--border-subtle)]" />
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1.5">
+                  Email
+                </label>
+                <div className="relative">
+                  <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
+                  <input
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="you@example.com"
+                    className="w-full rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-input)] pl-10 pr-3.5 py-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1.5">
+                  Password
+                </label>
+                <div className="relative">
+                  <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
+                  <input
+                    type="password"
+                    required
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Enter password"
+                    className="w-full rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-input)] pl-10 pr-3.5 py-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
+                  />
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="pressable w-full rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface-subtle)] px-4 py-3 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-surface-muted)] disabled:opacity-50 cursor-pointer"
+              >
+                {loading ? 'Signing in...' : 'Sign In'}
+              </button>
+            </form>
+          )}
         </div>
+
+        <p className="animate-fade-up stagger-3 mt-6 text-center text-xs text-[var(--text-muted)]">
+          Private workspace · Protected by Supabase Auth, RLS, and owner allowlist
+        </p>
       </div>
     </div>
   );
@@ -188,7 +212,7 @@ export default function LoginPage() {
     <Suspense
       fallback={
         <div className="min-h-screen flex items-center justify-center bg-[var(--bg-canvas)] text-sm text-[var(--text-muted)]">
-          Loading…
+          Entering sanctuary...
         </div>
       }
     >

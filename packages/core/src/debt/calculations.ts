@@ -513,6 +513,13 @@ export function simulatePayoff(
   };
 }
 
+export interface PayoffComparisonResult {
+  avalanche: PayoffSimulationResult;
+  snowball: PayoffSimulationResult;
+  recommended: PayoffStrategy;
+  avalancheInterestSavingsOverSnowball: number;
+}
+
 export function comparePayoffStrategies(
   debts: Array<
     Pick<
@@ -531,12 +538,7 @@ export function comparePayoffStrategies(
   >,
   monthlyBudget: number,
   startDate: Date = new Date(),
-): {
-  avalanche: PayoffSimulationResult;
-  snowball: PayoffSimulationResult;
-  recommended: PayoffStrategy;
-  avalancheInterestSavingsOverSnowball: number;
-} {
+): PayoffComparisonResult {
   const avalanche = simulatePayoff(debts, monthlyBudget, 'avalanche', startDate);
   const snowball = simulatePayoff(debts, monthlyBudget, 'snowball', startDate);
   const diff = roundMoney(snowball.totalInterestPaid - avalanche.totalInterestPaid);

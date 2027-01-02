@@ -114,27 +114,30 @@ export function SettingsHub({
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="font-heading text-2xl font-bold tracking-tight text-[var(--text-primary)]">
-          Settings &amp; Gemini MCP Hub
+      <div className="animate-fade-up">
+        <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--accent)] mb-1">
+          Preferences &amp; Integrations
+        </div>
+        <h1 className="font-heading text-3xl font-semibold tracking-tight text-[var(--text-primary)]">
+          Settings &amp; Gemini MCP
         </h1>
-        <p className="text-xs sm:text-sm text-[var(--text-muted)] mt-0.5">
+        <p className="text-xs sm:text-sm text-[var(--text-muted)] mt-1">
           Connect the Gemini App (OAuth 2.1) or external MCP clients (PAT) and audit every tool call
         </p>
       </div>
 
       {/* 1. Gemini App Remote MCP Connection Guide */}
-      <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 space-y-4">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent-soft-fg)]">
+      <section className="atmosphere-glass animate-fade-up stagger-1 rounded-3xl p-6 space-y-4">
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[var(--accent-soft)] text-[var(--accent)]">
             <Sparkles className="h-4 w-4" />
           </div>
           <div>
-            <h2 className="font-heading text-base font-bold text-[var(--text-primary)]">
+            <h2 className="font-heading text-lg font-semibold text-[var(--text-primary)]">
               Connect to Gemini App (Streamable HTTP + OAuth 2.1)
             </h2>
             <p className="text-xs text-[var(--text-muted)]">
-              No Gemini API key required — Gemini calls your Super App tools directly
+              Gemini calls your Super App tools directly with OAuth 2.1 consent
             </p>
           </div>
         </div>
@@ -162,14 +165,14 @@ export function SettingsHub({
             <strong>Connected Apps</strong> → <strong>Add Custom MCP Server</strong>.
           </li>
           <li>
-            Paste the MCP URL above and click <strong>Connect</strong> — Gemini will automatically
-            discover OAuth 2.1 metadata and open your Owen&apos;s HQ sign-in &amp; consent screen.
+            Paste the MCP URL above and click <strong>Connect</strong>. Gemini will automatically
+            discover OAuth 2.1 metadata and open your Owen&apos;s HQ sign-in and consent screen.
           </li>
         </ol>
       </section>
 
       {/* 2. Connected OAuth Apps */}
-      <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 space-y-4">
+      <section className="atmosphere-glass animate-fade-up stagger-2 rounded-3xl p-6 space-y-4">
         <div className="flex items-center gap-2">
           <ShieldCheck className="h-4 w-4 text-[var(--success)]" />
           <h2 className="font-heading text-base font-bold text-[var(--text-primary)]">
@@ -221,10 +224,10 @@ export function SettingsHub({
       </section>
 
       {/* 3. Personal Access Tokens (for Gemini CLI / Antigravity / Scripts) */}
-      <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 space-y-4">
-        <div className="flex items-center gap-2">
+      <section className="atmosphere-glass animate-fade-up stagger-3 rounded-3xl p-6 space-y-4">
+        <div className="flex items-center gap-2.5">
           <KeyRound className="h-4 w-4 text-[var(--accent)]" />
-          <h2 className="font-heading text-base font-bold text-[var(--text-primary)]">
+          <h2 className="font-heading text-lg font-semibold text-[var(--text-primary)]">
             Personal Access Tokens (PATs)
           </h2>
         </div>
@@ -265,10 +268,10 @@ export function SettingsHub({
           <button
             type="submit"
             disabled={creating || !newTokenName.trim()}
-            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-medium text-[var(--accent-fg)] hover:bg-[var(--accent-hover)] disabled:opacity-50 cursor-pointer"
+            className="atmosphere-btn-primary inline-flex items-center justify-center gap-1.5 rounded-2xl px-4 py-2.5 text-sm font-semibold disabled:opacity-50 cursor-pointer"
           >
             <Plus className="h-4 w-4" />
-            {creating ? 'Creating…' : 'Generate Token'}
+            {creating ? 'Creating...' : 'Generate Token'}
           </button>
         </form>
 
@@ -328,8 +331,8 @@ export function SettingsHub({
       </section>
 
       {/* 4. MCP Action Audit Log */}
-      <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 space-y-4">
-        <h2 className="font-heading text-base font-bold text-[var(--text-primary)]">
+      <section className="atmosphere-glass animate-fade-up stagger-4 rounded-3xl p-6 space-y-4">
+        <h2 className="font-heading text-lg font-semibold text-[var(--text-primary)]">
           MCP Action Audit Log
         </h2>
 
