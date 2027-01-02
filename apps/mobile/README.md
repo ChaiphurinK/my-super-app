@@ -1,43 +1,48 @@
 # Owen's HQ — Android Companion App (`@superapp/mobile`)
 
-Full-parity Expo (React Native) Android companion sharing `@superapp/core` and talking to your `apps/web` `/api/*` backend via Supabase Bearer JWT auth.
+Full-parity Expo SDK 53 (React Native) Android companion in the **"Atmosphere"** design language (`Lora` serif + `Plus Jakarta Sans`, living twilight/dawn sky backdrop, frosted glass surfaces, spring physics, and `expo-haptics`). Shares `@superapp/core` and talks to your `apps/web` `/api/*` backend via Supabase Bearer JWT auth.
 
 ## Safe Local & Dev Setup (Zero PROD Impact)
 
 1. Copy `.env.example` to `apps/mobile/.env`:
    ```env
-   # Use your Windows LAN IP so your Android phone on the same Wi-Fi reaches your local Next.js dev server
-   EXPO_PUBLIC_API_URL=http://<YOUR_WINDOWS_LAN_IP>:3000
+   # Use your PC LAN IP so your Android phone on the same Wi-Fi reaches your local Next.js dev server
+   EXPO_PUBLIC_API_URL=http://<YOUR_LAN_IP>:3000
 
    # Use your isolated dev Supabase project (must match apps/web/.env.local)
    EXPO_PUBLIC_SUPABASE_URL=https://your-dev-project.supabase.co
    EXPO_PUBLIC_SUPABASE_ANON_KEY=your-dev-supabase-anon-key
    ```
-2. In your **dev Supabase project** → **Authentication → URL Configuration → Redirect URLs**, add:
+2. In your **Supabase project** → **Authentication → URL Configuration → Redirect URLs**, add:
    ```text
-   owenshq://auth/callback
+   owenshq://**
    ```
 3. Start your local backend from the repo root (bound to `0.0.0.0` so your Android phone on Wi-Fi can reach it):
    ```powershell
-   npx next dev apps/web -H 0.0.0.0 -p 3000
+   npm.cmd run dev:lan
    ```
 
-## Building an Installable Android APK from Windows (Free Tier)
+## Building Installable Android APKs (Preview vs. Production)
 
-Because Share Sheet intents (`expo-share-intent`) and Android WorkManager background gallery sync (`expo-background-task`) use native Android modules, build an installable APK via **Expo EAS Build** (free tier):
+Because Share Sheet intents (`expo-share-intent`) and Android WorkManager background gallery sync (`expo-background-task`) use native Android modules, build installable APKs via **Expo EAS Build** (free tier):
 
+### Dev / Preview APK (allows cleartext `http://` to local LAN)
 ```powershell
 cd apps\mobile
 npx.cmd eas-cli login
-# Push your EXPO_PUBLIC_* values to EAS once so cloud builds include them (.env is gitignored):
 npx.cmd eas-cli env:push --environment preview --path .env
 npm.cmd run build:apk:preview
 ```
 
-EAS compiles the `.apk` in the cloud and prints a QR code / download link you can open directly on your Android phone to sideload.
+### Production APK (strict HTTPS-only pointing to Vercel PROD)
+```powershell
+cd apps\mobile
+npx.cmd eas-cli env:push --environment production --path .env.prod
+npx.cmd eas-cli build --platform android --profile production
+```
 
-## Battery-Friendly Gallery Auto-Sync
+## Battery-Friendly Receipt & Thai E-Slip Automation
 
-- Under **Settings → Android Gallery Auto-Sync**, tap **Pick Folders** to choose your Thai banking e-slip folders (`K PLUS`, `SCB EASY`, `MAKE by KBank`, `Krungthai NEXT`, `TrueMoney`, `Screenshots`, etc.).
-- Choose a background cadence (`Every 4h` default, or `Off / 1h / 4h / 12h`) and keep **Wi-Fi only** enabled to minimize battery and mobile data usage.
-- You can also share any e-slip directly from your banking app via the **Android Share Sheet → Owen's HQ**.
+- **Android Share Sheet:** Share any banking e-slip directly from **K PLUS**, **SCB EASY**, **Krungthai NEXT**, **MAKE by KBank**, or **Photos** → **Owen's HQ** for instant Gemini Vision parsing.
+- **Gallery Auto-Sync:** Under **Settings (gear icon) → Gallery Receipt Auto-Sync**, tap **Pick Folders** to choose only your bank-slip folders, set a background cadence (`Manual / 1h / 4h / 12h`), and keep **Wi-Fi only** enabled.
+- **Pinpoint Multi-Account Auto-Post:** Add your **Last 4 Digits** (e.g. `3749` from `xxx-x-x3749-x`) to each bank account and credit card so Auto-Post (`≥90%` confidence) matches the exact account automatically.

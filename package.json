@@ -1,7 +1,7 @@
 {
   "name": "my-super-app",
-  "version": "0.1.0",
-  "description": "Owen's HQ — Modular personal Super App with Banking-Grade Debt Tracker, Remote Streamable HTTP MCP Server, and OAuth 2.1",
+  "version": "0.2.0",
+  "description": "Owen's HQ — Personal Sanctuary Super App (Cash Flow, Receipt AI, Debt Tracker, Expo Android, Atmosphere UI & 27-tool Remote MCP)",
   "private": true,
   "license": "MIT",
   "homepage": "https://my-super-app-gamma.vercel.app",
